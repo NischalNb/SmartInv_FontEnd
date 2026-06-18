@@ -1,0 +1,411 @@
+/* ─── PROFIT & LOSS PAGE ────────────────────────────── */
+
+.pl-page {
+    background: linear-gradient(160deg, #eef4ff 0%, #dbeafe 100%);
+    min-height: 100vh;
+    font-family: Segoe UI, sans-serif;
+    padding-bottom: 130px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.pl-page::-webkit-scrollbar { display: none; }
+
+/* ── HEADER ── */
+.pl-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px 12px;
+    position: relative;
+}
+
+.pl-back-btn {
+    position: absolute;
+    left: 20px;
+    background: linear-gradient(145deg, #ffffff, #eff6ff);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #2563eb;
+    font-size: 16px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.9) inset,
+        0 4px 10px rgba(37,99,235,.2),
+        0 8px 20px rgba(37,99,235,.12),
+        0 1px 3px rgba(0,0,0,.08);
+    transition: transform .2s, box-shadow .2s;
+}
+.pl-back-btn:hover {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.9) inset,
+        0 10px 24px rgba(37,99,235,.3),
+        0 4px 8px rgba(0,0,0,.1);
+}
+
+.pl-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    text-align: center;
+}
+
+/* ── DATE CARD ── */
+.pl-date-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+    border-radius: 20px;
+    padding: 14px 16px;
+    margin: 0 20px 16px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,1) inset,
+        0 8px 24px rgba(37,99,235,.1),
+        0 3px 8px rgba(0,0,0,.06);
+    border: 1px solid rgba(219,234,254,.8);
+    cursor: pointer;
+    transition: transform .3s, box-shadow .3s;
+    transform: perspective(1000px) rotateX(0.5deg);
+}
+.pl-date-card:hover {
+    transform: perspective(1000px) rotateX(0deg) translateY(-3px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,1) inset,
+        0 16px 40px rgba(37,99,235,.14),
+        0 6px 12px rgba(0,0,0,.08);
+}
+
+.pl-date-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #eff6ff, #dbeafe);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #2563eb;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37,99,235,.2);
+}
+
+.pl-date-range {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    flex-wrap: wrap;
+}
+
+.pl-arrow { color: #2563eb; font-weight: 700; }
+
+.pl-change-btn {
+    background: none;
+    border: none;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: opacity .2s;
+    letter-spacing: .3px;
+}
+.pl-change-btn:hover { opacity: .7; }
+
+/* ── DATE PICKER ── */
+.pl-date-picker-card {
+    background: white;
+    border-radius: 20px;
+    padding: 18px 16px;
+    margin: 0 20px 16px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.9) inset,
+        0 8px 24px rgba(37,99,235,.12),
+        0 3px 8px rgba(0,0,0,.06);
+    border: 1px solid rgba(219,234,254,.8);
+}
+
+.pl-date-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.pl-date-picker-row label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    width: 36px;
+    flex-shrink: 0;
+}
+
+.pl-date-input {
+    flex: 1;
+    padding: 11px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    color: #0f172a;
+    outline: none;
+    background: #f8fafc;
+    transition: border-color .2s, box-shadow .2s;
+    font-family: Segoe UI, sans-serif;
+}
+.pl-date-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    background: white;
+}
+
+.pl-apply-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.25) inset,
+        0 4px 14px rgba(37,99,235,.35),
+        0 8px 24px rgba(37,99,235,.2);
+    font-family: Segoe UI, sans-serif;
+    letter-spacing: .3px;
+}
+.pl-apply-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.25) inset,
+        0 8px 20px rgba(37,99,235,.45);
+}
+.pl-apply-btn:active { transform: translateY(0); }
+
+/* ── SECTION TITLES ── */
+.pl-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 8px 0 0;
+    padding: 0 20px 4px;
+}
+.pl-section-sub {
+    font-size: 13px;
+    color: #64748b;
+    padding: 0 20px 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* ── STAT CARDS GRID — matches Dashboard overview-item ── */
+.pl-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 0 20px 22px;
+}
+
+.pl-card {
+    background: linear-gradient(145deg, #f0f7ff, #e4efff);
+    border-radius: 20px;
+    padding: 18px 14px;
+    border-top:    1px solid rgba(255,255,255,.9);
+    border-left:   1px solid rgba(255,255,255,.7);
+    border-right:  1px solid rgba(219,234,254,.4);
+    border-bottom: 1px solid rgba(219,234,254,.6);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.9) inset,
+        0 4px 12px rgba(37,99,235,.1),
+        0 2px 4px rgba(0,0,0,.06),
+        0 8px 20px rgba(37,99,235,.06);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform .25s, box-shadow .25s;
+}
+.pl-card:hover {
+    transform: translateY(-5px) perspective(400px) rotateX(4deg);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.9) inset,
+        0 14px 28px rgba(37,99,235,.18),
+        0 6px 10px rgba(0,0,0,.1);
+}
+.pl-card:active {
+    transform: translateY(-1px) scale(.98);
+    box-shadow: 0 4px 10px rgba(37,99,235,.1);
+}
+
+.pl-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 2px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.12));
+}
+.pl-card-icon.green  { background: #dcfce7; color: #16a34a; }
+.pl-card-icon.red    { background: #fee2e2; color: #dc2626; }
+.pl-card-icon.blue   { background: #dbeafe; color: #2563eb; }
+.pl-card-icon.orange { background: #fff7ed; color: #ea580c; }
+.pl-card-icon.teal   { background: #ccfbf1; color: #0d9488; }
+
+.pl-card-label {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.pl-card-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+}
+.pl-card-val.green  { color: #16a34a; }
+.pl-card-val.red    { color: #dc2626; }
+.pl-card-val.blue   { color: #2563eb; }
+.pl-card-val.orange { color: #ea580c; }
+
+.pl-card-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+/* ── CHART SECTIONS — matches Dashboard overview card ── */
+.pl-chart-section {
+    background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+    border-radius: 24px;
+    margin: 0 20px 18px;
+    padding: 20px 18px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,1) inset,
+        0 -1px 0 rgba(219,234,254,.5) inset,
+        0 8px 24px rgba(37,99,235,.1),
+        0 3px 8px rgba(0,0,0,.06),
+        0 20px 40px rgba(37,99,235,.06);
+    border-top:    1px solid rgba(255,255,255,.9);
+    border-left:   1px solid rgba(255,255,255,.7);
+    border-right:  1px solid rgba(219,234,254,.5);
+    border-bottom: 1px solid rgba(219,234,254,.6);
+    transform: perspective(1000px) rotateX(0.5deg);
+    transition: transform .3s, box-shadow .3s;
+}
+.pl-chart-section:hover {
+    transform: perspective(1000px) rotateX(0deg) translateY(-3px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,1) inset,
+        0 16px 40px rgba(37,99,235,.14),
+        0 6px 12px rgba(0,0,0,.08);
+}
+
+.pl-chart-section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.pl-chart-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.1));
+}
+.pl-chart-icon.orange { background: linear-gradient(145deg, #fff7ed, #ffedd5); color: #ea580c; }
+.pl-chart-icon.teal   { background: linear-gradient(145deg, #f0fdfa, #ccfbf1); color: #0d9488; }
+
+.pl-chart-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px;
+}
+.pl-chart-section-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ── INNER CHART CARD ── */
+.pl-chart-card {
+    background: linear-gradient(145deg, #f0f7ff, #e8f0fe);
+    border-radius: 16px;
+    padding: 16px;
+    border-top:    1px solid rgba(255,255,255,.9);
+    border-left:   1px solid rgba(255,255,255,.7);
+    border-right:  1px solid rgba(219,234,254,.4);
+    border-bottom: 1px solid rgba(219,234,254,.6);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.8) inset,
+        0 4px 12px rgba(37,99,235,.06);
+}
+
+.pl-chart-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 4px;
+}
+.pl-chart-card-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 0 0 16px;
+}
+
+/* ── EMPTY STATE ── */
+.pl-empty-chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 0 8px;
+}
+.pl-empty-icon {
+    font-size: 38px;
+    color: #cbd5e1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.06));
+}
+.pl-empty-chart p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+/* ── NO-ACTIVITY BADGE ── */
+.pl-no-activity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eff6ff;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #2563eb;
+    font-weight: 600;
+    border: 1px solid rgba(219,234,254,.8);
+    box-shadow: 0 2px 6px rgba(37,99,235,.1);
+}
