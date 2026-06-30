@@ -1,5 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaHome, FaBox, FaChartBar, FaThLarge } from "react-icons/fa";
+import logo from "../assets/Login_assets/logo.png";
 import "../css/Sidebar.css";
 
 const NAV_ITEMS = [
@@ -52,7 +53,7 @@ function Sidebar({ active, onSelect }) {
     <aside className="sidebar">
       {/* Brand mark */}
       <div className="sidebar-brand">
-        <FaBox className="sidebar-brand-icon" />
+        <img src={logo} alt="SmartInven" className="sidebar-brand-logo" />
         <span className="sidebar-brand-text">SmartInven</span>
       </div>
 

@@ -40,6 +40,17 @@
   flex-shrink: 0;
 }
 
+.sidebar-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: rgba(255,255,255,.15);
+  padding: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
 .sidebar-brand-text {
   font-size: 1.05rem;
   font-weight: 800;
