@@ -1,0 +1,348 @@
+/* ─── STOCK IN / STOCK OUT SHARED STYLES ─────────────── */
+
+.stock-page {
+  background: linear-gradient(135deg, #f5f0e8 0%, #ede5d8 50%, #f0e8dc 100%);
+  min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  padding-bottom: 40px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.stock-page::-webkit-scrollbar { display: none; }
+
+/* ── HEADER ── */
+.stock-page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px 12px;
+}
+.stock-page-back {
+  background: white;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #7c5a3a;
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(124,90,58,.15), 0 1px 3px rgba(0,0,0,.07);
+  transition: transform .2s, box-shadow .2s;
+}
+.stock-page-back:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(124,90,58,.25);
+}
+.stock-page-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -.3px;
+}
+
+/* ── FORM CARD ── */
+.stock-form-card {
+  background: white;
+  border-radius: 24px;
+  margin: 0 16px 16px;
+  padding: 20px 18px;
+  box-shadow: 0 4px 20px rgba(124,90,58,.09), 0 2px 6px rgba(0,0,0,.05);
+  border: 1px solid rgba(210,190,165,.3);
+}
+
+/* ── FIELD ── */
+.sf-field {
+  margin-bottom: 18px;
+}
+.sf-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3d2b14;
+  margin-bottom: 8px;
+  display: block;
+  letter-spacing: .1px;
+}
+
+/* ── SELECT / INPUT wrapper with floating label ── */
+.sf-select-wrap {
+  position: relative;
+  border: 1.5px solid rgba(210,190,165,.6);
+  border-radius: 14px;
+  background: white;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sf-select-wrap:focus-within {
+  border-color: #8b6846;
+  box-shadow: 0 0 0 3px rgba(124,90,58,.1);
+}
+.sf-select-wrap .sf-float-label {
+  position: absolute;
+  top: -9px;
+  left: 14px;
+  background: white;
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b6846;
+  letter-spacing: .3px;
+  pointer-events: none;
+}
+.sf-select {
+  width: 100%;
+  padding: 15px 44px 15px 16px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: #0f172a;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  font-family: 'Inter', sans-serif;
+}
+.sf-select-arrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: #a09080;
+  pointer-events: none;
+}
+.sf-select option { background: white; color: #0f172a; }
+
+/* plain input */
+.sf-input {
+  width: 100%;
+  padding: 15px 16px;
+  border: 1.5px solid rgba(210,190,165,.6);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #0f172a;
+  background: white;
+  outline: none;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sf-input::placeholder { color: #b0a090; font-weight: 400; }
+.sf-input:focus {
+  border-color: #8b6846;
+  box-shadow: 0 0 0 3px rgba(124,90,58,.1);
+}
+.sf-textarea {
+  resize: none;
+  min-height: 90px;
+  line-height: 1.6;
+}
+
+/* ── ADD LINK (+ Add Supplier / + Add Item) ── */
+.sf-add-link {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: #8b6846;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 0 0;
+  font-family: 'Inter', sans-serif;
+  transition: color .2s;
+  margin-left: auto;
+  width: fit-content;
+  display: flex;
+}
+.sf-add-link:hover { color: #7c5a3a; }
+
+/* ── SUBMIT BUTTON ── */
+.sf-submit {
+  width: 100%;
+  padding: 17px;
+  border: none;
+  border-radius: 50px;
+  background: linear-gradient(90deg, #7c5a3a, #8b6846);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: .3px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.2) inset,
+    0 6px 18px rgba(124,90,58,.4);
+  transition: transform .2s, box-shadow .2s;
+  font-family: 'Inter', sans-serif;
+  margin-top: 6px;
+}
+.sf-submit:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.2) inset,
+    0 10px 24px rgba(124,90,58,.5);
+}
+.sf-submit:active { transform: translateY(0); }
+
+/* ── STOCK OUT: PRODUCT ITEM CARD ── */
+.so-product-card {
+  background: white;
+  border-radius: 18px;
+  margin: 0 16px 12px;
+  padding: 16px 16px 14px;
+  border: 1px solid rgba(210,190,165,.35);
+  box-shadow: 0 2px 10px rgba(124,90,58,.07), 0 1px 3px rgba(0,0,0,.04);
+}
+.so-product-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.so-product-num {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.so-remove-btn {
+  background: none;
+  border: none;
+  color: #ef4444;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  transition: transform .2s, color .2s;
+}
+.so-remove-btn:hover { color: #dc2626; transform: scale(1.15); }
+
+/* No stock warning + Stock In shortcut */
+.so-no-stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.so-no-stock-text { font-size: 12px; color: #ef4444; font-weight: 500; }
+.so-stockin-link {
+  background: none;
+  border: none;
+  color: #8b6846;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+  transition: color .2s;
+}
+.so-stockin-link:hover { color: #7c5a3a; }
+
+/* ── ADD ANOTHER PRODUCT ── */
+.so-add-product-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  color: #8b6846;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 16px 16px;
+  font-family: 'Inter', sans-serif;
+  transition: color .2s;
+}
+.so-add-product-btn:hover { color: #7c5a3a; }
+
+/* ── BOTTOM SECTION (Paid Amount + Note) ── */
+.so-bottom-card {
+  background: white;
+  border-radius: 18px;
+  margin: 0 16px 16px;
+  overflow: hidden;
+  border: 1px solid rgba(210,190,165,.3);
+  box-shadow: 0 2px 10px rgba(124,90,58,.07), 0 1px 3px rgba(0,0,0,.04);
+}
+.so-bottom-input {
+  width: 100%;
+  padding: 18px 16px;
+  border: none;
+  border-bottom: 1px solid rgba(210,190,165,.35);
+  font-size: 15px;
+  font-weight: 500;
+  color: #0f172a;
+  background: white;
+  outline: none;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+  transition: background .2s;
+}
+.so-bottom-input:last-child { border-bottom: none; }
+.so-bottom-input::placeholder { color: #b0a090; font-weight: 400; }
+.so-bottom-input:focus { background: #fdf8f3; }
+
+.so-bottom-hint {
+  font-size: 11px;
+  color: #a09080;
+  padding: 0 16px 10px;
+  background: white;
+  display: block;
+  margin-top: -12px;
+  border-bottom: 1px solid rgba(210,190,165,.35);
+}
+
+/* ── SUBMIT WRAPPER ── */
+.sf-submit-wrap {
+  padding: 0 16px;
+}
+
+/* ── DARK MODE ── */
+html.dark .stock-page {
+  background: linear-gradient(160deg, #1a1208 0%, #201608 100%);
+}
+html.dark .stock-page-back   { background: #2d1f0e; color: #c4a882; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+html.dark .stock-page-title  { color: #f5ede0; }
+html.dark .stock-form-card   { background: #261a0a; border-color: rgba(90,61,42,.4); box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+html.dark .sf-label          { color: #c4a882; }
+html.dark .sf-select-wrap    { background: #1a1208; border-color: rgba(90,61,42,.5); }
+html.dark .sf-select-wrap:focus-within { border-color: #8b6846; box-shadow: 0 0 0 3px rgba(124,90,58,.18); }
+html.dark .sf-select-wrap .sf-float-label { background: #1a1208; color: #8b6846; }
+html.dark .sf-select         { color: #f5ede0; }
+html.dark .sf-select option  { background: #2d1f0e; color: #f5ede0; }
+html.dark .sf-input          { background: #1a1208; border-color: rgba(90,61,42,.5); color: #f5ede0; }
+html.dark .sf-input::placeholder { color: #6b5540; }
+html.dark .sf-input:focus    { border-color: #8b6846; box-shadow: 0 0 0 3px rgba(124,90,58,.18); }
+html.dark .so-product-card   { background: #261a0a; border-color: rgba(90,61,42,.4); }
+html.dark .so-product-num    { color: #f5ede0; }
+html.dark .so-bottom-card    { background: #261a0a; border-color: rgba(90,61,42,.35); }
+html.dark .so-bottom-input   { background: #261a0a; color: #f5ede0; border-bottom-color: rgba(90,61,42,.35); }
+html.dark .so-bottom-input::placeholder { color: #6b5540; }
+html.dark .so-bottom-input:focus { background: #2d1f0e; }
+html.dark .so-bottom-hint    { background: #261a0a; color: #6b5540; border-bottom-color: rgba(90,61,42,.35); }
+
+/* ── VALIDATION ── */
+.sf-select-wrap--error { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+.sf-input--error       { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+.sf-error {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ef4444;
+  margin-top: 5px;
+}
+/* submit success state */
+.sf-submit--done {
+  background: linear-gradient(90deg, #16a34a, #22c55e);
+  box-shadow: 0 4px 14px rgba(22,163,74,.35);
+  pointer-events: none;
+}

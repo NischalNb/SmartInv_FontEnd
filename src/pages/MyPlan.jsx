@@ -9,7 +9,8 @@ import {
 import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/MyPlan.css";
-import Navbar from "../components/Navbar";
+import "../css/Sidebar.css";
+import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 
 /* Trial config — swap these when integrating real auth */
@@ -41,12 +42,6 @@ function MyPlan() {
   const navigate = useNavigate();
   const [showUpgrade,  setShowUpgrade]  = useState(false);
   const [selectedPlan, setSelectedPlan] = useState("yearly");
-  const [fabSpinning,  setFabSpinning]  = useState(false);
-
-  const handleFabClick = () => {
-    setFabSpinning(true);
-    setTimeout(() => { setFabSpinning(false); navigate("/products"); }, 500);
-  };
 
   const handleConfirmUpgrade = () => {
     setShowUpgrade(false);
@@ -54,7 +49,9 @@ function MyPlan() {
   };
 
   return (
-    <div className="myplan-page">
+    <>
+      <Sidebar />
+      <div className="myplan-page with-sidebar">
       <TopBar userName="Nischal Baral" />
 
       {/* ── HEADER ── */}
@@ -128,15 +125,9 @@ function MyPlan() {
       </div>
 
       {/* FAB */}
-      <button
-        className={`fab${fabSpinning ? " spinning" : ""}`}
-        onClick={handleFabClick}
-        title="Add new item"
-      >
+      <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
-
-      <Navbar />
 
       {/* ── UPGRADE SHEET ── */}
       {showUpgrade && (
@@ -174,6 +165,7 @@ function MyPlan() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

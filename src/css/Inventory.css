@@ -1,10 +1,10 @@
 /* ─── INVENTORY PAGE ────────────────────────────────── */
 
 .inventory-page {
-    background: linear-gradient(135deg, #eef4ff 0%, #dde8ff 50%, #e8f0ff 100%);
+    background: linear-gradient(135deg, #f5f0e8 0%, #ede5d8 50%, #f0e8dc 100%);
     min-height: 100vh;
     padding: 0 16px 130px;
-    font-family: Segoe UI, sans-serif;
+    font-family: 'Inter', sans-serif;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -68,7 +68,7 @@
     color: #0f172a;
     background: transparent;
     width: 100%;
-    font-family: Segoe UI, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 .inventory-search input::placeholder { color: #94a3b8; }
 
@@ -98,7 +98,7 @@
         0 1px 3px rgba(0,0,0,.06);
     border-bottom: 2px solid rgba(200,220,255,.5);
     transition: transform .2s, box-shadow .2s;
-    font-family: Segoe UI, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 .category-filter-btn:hover {
     transform: translateY(-2px);
@@ -157,12 +157,12 @@
 }
 .category-option:hover {
     background: rgba(239,246,255,.8);
-    color: #2563eb;
+    color: #7c5a3a;
     padding-left: 22px;
 }
 .category-option.selected {
     background: rgba(239,246,255,.9);
-    color: #2563eb;
+    color: #7c5a3a;
     font-weight: 700;
     padding-left: 22px;
 }
@@ -215,7 +215,7 @@
 .inv-card-left-bar {
     width: 5px;
     align-self: stretch;
-    background: linear-gradient(180deg, #3b82f6, #2563eb);
+    background: linear-gradient(180deg, #8b6846, #7c5a3a);
     flex-shrink: 0;
     box-shadow: 2px 0 8px rgba(37,99,235,.2);
 }
@@ -265,7 +265,7 @@
 .inv-stock-value {
     font-size: 1.3rem;
     font-weight: 700;
-    color: #2563eb;
+    color: #7c5a3a;
     text-shadow: 0 1px 3px rgba(37,99,235,.2);
 }
 .inv-stock-value.low  { color: #dc2626; text-shadow: 0 1px 3px rgba(220,38,38,.2); }

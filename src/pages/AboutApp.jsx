@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaArrowLeft, FaBoxOpen, FaEnvelope,
@@ -7,7 +6,8 @@ import {
 import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/AboutApp.css";
-import Navbar from "../components/Navbar";
+import "../css/Sidebar.css";
+import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 
 const CONTACT = [
@@ -36,15 +36,11 @@ const CONTACT = [
 
 function AboutApp() {
   const navigate = useNavigate();
-  const [fabSpinning, setFabSpinning] = useState(false);
-
-  const handleFabClick = () => {
-    setFabSpinning(true);
-    setTimeout(() => { setFabSpinning(false); navigate("/products"); }, 500);
-  };
 
   return (
-    <div className="about-page">
+    <>
+      <Sidebar />
+      <div className="about-page with-sidebar">
       <TopBar userName="Nischal Baral" />
 
       {/* ── HEADER ── */}
@@ -97,7 +93,7 @@ function AboutApp() {
       <p className="about-section-label">Developer</p>
       <div className="about-card">
         <p>
-          Built by <strong style={{ color: "#2563eb" }}>Elevate Tech</strong> — a software
+          Built by <strong style={{ color: "#7c5a3a" }}>Elevate Tech</strong> — a software
           company focused on building practical tools for small and
           medium-sized businesses across Nepal.
         </p>
@@ -117,16 +113,12 @@ function AboutApp() {
       ))}
 
       {/* FAB */}
-      <button
-        className={`fab${fabSpinning ? " spinning" : ""}`}
-        onClick={handleFabClick}
-        title="Add new item"
-      >
+      <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
 
-      <Navbar />
     </div>
+    </>
   );
 }
 

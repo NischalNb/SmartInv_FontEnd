@@ -10,7 +10,7 @@ import {
 import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/More.css";
-import Navbar from "../components/Navbar";
+import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 import { MoreMenuSection, MoreMenuRow } from "../components/MoreMenuSection";
 import { useTheme } from "../context/ThemeContext";
@@ -32,17 +32,7 @@ function More() {
 
   /* settings toggles */
   const [lowStockAlerts, setLowStockAlerts] = useState(true);
-
-  /* support row expand */
   const [supportOpen, setSupportOpen] = useState(false);
-
-  /* FAB spin */
-  const [fabSpinning, setFabSpinning] = useState(false);
-
-  const handleFabClick = () => {
-    setFabSpinning(true);
-    setTimeout(() => { setFabSpinning(false); navigate("/products"); }, 500);
-  };
 
   const handleLogout = () => {
     if (window.confirm("Are you sure you want to log out?")) {
@@ -51,7 +41,9 @@ function More() {
   };
 
   return (
-    <div className="more-page">
+    <>
+      <Sidebar />
+      <div className="more-page with-sidebar">
       <TopBar userName={USER.name} />
 
       {/* ── PROFILE CARD ── */}
@@ -200,17 +192,12 @@ function More() {
 
       <p className="more-version">Smart Inven v1.0.0</p>
 
-      {/* FAB */}
-      <button
-        className={`fab${fabSpinning ? " spinning" : ""}`}
-        onClick={handleFabClick}
-        title="Add new item"
-      >
+      <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
 
-      <Navbar />
     </div>
+    </>
   );
 }
 

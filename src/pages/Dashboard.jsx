@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../css/Dashboard.css";
+import "../css/Sidebar.css";
 import Navbar from "../components/Navbar";
 import TopBar from "../components/TopBar";
 
@@ -8,33 +9,9 @@ import { FaBox, FaArrowDown, FaArrowUp, FaMoneyBill, FaChartLine, FaTruck, FaThL
 
 function Dashboard() {
   const navigate = useNavigate();
-  const [fabSpinning,   setFabSpinning]   = useState(false);
-  const [truckActive,   setTruckActive]   = useState(false);
-  const [boxActive,     setBoxActive]     = useState(false);
-  const [stockInAnim,   setStockInAnim]   = useState(false);
-  const [stockOutAnim,  setStockOutAnim]  = useState(false);
-  const [coinAnim,      setCoinAnim]      = useState(false);
-  const [gridAnim,      setGridAnim]      = useState(false);
-
-  const handleFabClick = () => {
-    setFabSpinning(true);
-    setTimeout(() => { setFabSpinning(false); navigate("/products"); }, 500);
-  };
-
-  const triggerAnim = (setter, callback, duration = 1000) => {
-    setter(true);
-    setTimeout(() => { setter(false); callback(); }, duration);
-  };
-
-  const handleSupplierClick  = () => triggerAnim(setTruckActive,  () => navigate("/supplier"), 1400);
-  const handleAddItemsClick  = () => triggerAnim(setBoxActive,    () => navigate("/products"), 800);
-  const handleStockInClick   = () => triggerAnim(setStockInAnim,  () => navigate("/inventory"), 700);
-  const handleStockOutClick  = () => triggerAnim(setStockOutAnim, () => navigate("/inventory"), 700);
-  const handleCreditClick    = () => triggerAnim(setCoinAnim,     () => alert("Credit coming soon"), 900);
-  const handleCategoryClick  = () => triggerAnim(setGridAnim,     () => navigate("/categories"), 800);
 
   return (
-    <div className="dashboard">
+    <div className="dashboard with-sidebar">
       <TopBar userName="Nischal Baral" />
       <Navbar />
 
@@ -69,55 +46,33 @@ function Dashboard() {
       <h2 className="section-title">Quick Actions</h2>
       <div className="actions-grid">
 
-        {/* ADD ITEMS — box drops in */}
-        <div className="action" onClick={handleAddItemsClick}>
-          <div className="action-anim-wrap">
-            <FaBox className={boxActive ? "anim-box-drop" : ""} />
-          </div>
+        <div className="action action--add" onClick={() => navigate("/products")}>
+          <div className="action-icon-pill"><FaBox /></div>
           <span>Add Items</span>
         </div>
 
-        {/* STOCK IN — arrow bounces down */}
-        <div className="action" onClick={handleStockInClick}>
-          <div className="action-anim-wrap">
-            <FaArrowDown className={stockInAnim ? "anim-bounce-down" : ""} />
-          </div>
+        <div className="action action--stockin" onClick={() => navigate("/stock-in")}>
+          <div className="action-icon-pill"><FaArrowDown /></div>
           <span>Stock In</span>
         </div>
 
-        {/* STOCK OUT — arrow shoots up */}
-        <div className="action" onClick={handleStockOutClick}>
-          <div className="action-anim-wrap">
-            <FaArrowUp className={stockOutAnim ? "anim-shoot-up" : ""} />
-          </div>
+        <div className="action action--stockout" onClick={() => navigate("/stock-out")}>
+          <div className="action-icon-pill"><FaArrowUp /></div>
           <span>Stock Out</span>
         </div>
 
-        {/* CREDIT — coin flip */}
-        <div className="action" onClick={handleCreditClick}>
-          <div className="action-anim-wrap">
-            <FaMoneyBill className={coinAnim ? "anim-coin-flip" : ""} />
-          </div>
+        <div className="action action--credit" onClick={() => navigate("/credit")}>
+          <div className="action-icon-pill"><FaMoneyBill /></div>
           <span>Credit</span>
         </div>
 
-        {/* SUPPLIER — truck drives across */}
-        <div className="action supplier-action" onClick={handleSupplierClick}>
-          {truckActive ? (
-            <div className="truck-in-card">
-              <FaTruck className="truck-moving" />
-            </div>
-          ) : (
-            <div className="action-anim-wrap"><FaTruck /></div>
-          )}
+        <div className="action action--supplier" onClick={() => navigate("/supplier")}>
+          <div className="action-icon-pill"><FaTruck /></div>
           <span>Supplier</span>
         </div>
 
-        {/* CATEGORY — grid shuffle */}
-        <div className="action" onClick={handleCategoryClick}>
-          <div className="action-anim-wrap">
-            <FaThLarge className={gridAnim ? "anim-grid-shuffle" : ""} />
-          </div>
+        <div className="action action--category" onClick={() => navigate("/categories")}>
+          <div className="action-icon-pill"><FaThLarge /></div>
           <span>Category</span>
         </div>
 
@@ -126,9 +81,10 @@ function Dashboard() {
       <h2 className="section-title">Recent Activity</h2>
       <p className="activity">No recent activity</p>
 
-      <button className={`fab${fabSpinning ? " spinning" : ""}`} onClick={handleFabClick} title="Add new item">
+      <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
+
     </div>
   );
 }

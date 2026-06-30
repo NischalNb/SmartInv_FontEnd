@@ -8,7 +8,8 @@ import {
 import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/ProfitLoss.css";
-import Navbar from "../components/Navbar";
+import "../css/Sidebar.css";
+import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 
 const today     = new Date();
@@ -40,8 +41,11 @@ function ProfitLoss() {
   const data = { sales: 0, cost: 0, paid: 0, remaining: 0 };
 
   return (
-    <div className="pl-page">
-      <TopBar userName="Nischal Baral" />
+    <>
+      <Sidebar />
+
+      <div className="pl-page with-sidebar">
+        <TopBar userName="Nischal Baral" />
 
       {/* HEADER */}
       <div className="pl-header">
@@ -184,8 +188,8 @@ function ProfitLoss() {
         <FaPlus />
       </button>
 
-      <Navbar />
-    </div>
+      </div>
+    </>
   );
 }
 

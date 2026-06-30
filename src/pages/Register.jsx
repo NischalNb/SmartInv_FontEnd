@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "../css/global.css";
-import logo from "../assets/Login_assets/sprite-1-1.png";
+import logo from "../assets/Login_assets/logo.png";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -22,72 +22,199 @@ function Register() {
 
   return (
     <div className="login-container">
+
+      {/* ─── LEFT PANEL (same as login) ─────────────── */}
       <div className="left-panel">
-        <div className="content">
-          <div className="brand">
-            <img src={logo} alt="SmartInven Logo" className="brand-logo" />
-            <div><h1>SmartInven</h1><br /><span> Inventory Management</span></div>
+        <div className="lp-brand">
+          <div className="lp-brand-icon">
+            <img src={logo} alt="SmartInven" />
           </div>
-          <h2>Manage Your<br /><span>Inventory</span> Smarter</h2>
-          <p>Track inventory, manage stock and grow your hardware business efficiently using one smart platform.</p>
-          <div className="hero-assets">
-            <img src={logo} alt="Inventory" className="floating-logo" />
+          <div>
+            <h1 className="lp-brand-name">SmartInven</h1>
+            <span className="lp-brand-sub">Inventory Management</span>
           </div>
-          <div className="feature-box">
-            <div className="feature-item">📦<span>Real-time Tracking</span></div>
-            <div className="feature-item">🛡<span>Secure & Reliable</span></div>
-            <div className="feature-item">📊<span>Smart Analytics</span></div>
+        </div>
+
+        <div className="lp-tag-pill">Smart Inventory · Better Business</div>
+
+        <h2 className="lp-headline">
+          Manage Your<br />
+          <span className="lp-headline-accent">Inventory</span><br />
+          Smarter
+        </h2>
+
+        <p className="lp-desc">
+          Track inventory, manage stock and grow your hardware business
+          efficiently using one smart platform.
+        </p>
+
+        <div className="lp-hero-wrap">
+          <img src={logo} alt="Inventory hero" className="lp-hero-img" />
+          <div className="lp-cube lp-cube-1" />
+          <div className="lp-cube lp-cube-2" />
+          <div className="lp-cube lp-cube-3" />
+          <div className="lp-wave" />
+        </div>
+
+        <div className="lp-features">
+          <div className="lp-feat">
+            <span className="lp-feat-icon">📦</span>
+            <strong>Track Inventory</strong>
+            <span>Real-time stock tracking and updates</span>
+          </div>
+          <div className="lp-feat">
+            <span className="lp-feat-icon">📊</span>
+            <strong>Manage Stock</strong>
+            <span>Organize and manage your stock easily</span>
+          </div>
+          <div className="lp-feat">
+            <span className="lp-feat-icon">📈</span>
+            <strong>Grow Business</strong>
+            <span>Insights and reports to grow your business</span>
           </div>
         </div>
       </div>
 
+      {/* ─── RIGHT PANEL ────────────────────────────── */}
       <div className="right-panel">
-        <form className="login-card" onSubmit={handleSubmit}>
-          <h2 className="signup-title">Sign up Account</h2>
-          <h4 className="plan-heading">Choose Your Plan</h4>
+        <form className="reg-card" onSubmit={handleSubmit} noValidate>
 
-          <div className="plan-options">
-            <div className={`plan-card ${formData.plan === "trial" ? "active" : ""}`} onClick={() => setFormData({ ...formData, plan: "trial" })}>
-              <span>☕ Free Trial</span><h3>7 days</h3><p>No payment needed</p>
+          {/* header */}
+          <div className="reg-header">
+            <div className="reg-avatar">🚀</div>
+            <h2 className="reg-title">Create Account</h2>
+            <p className="reg-subtitle">Join SmartInven and manage smarter</p>
+          </div>
+
+          {/* plan selector */}
+          <p className="reg-section-label">Choose your plan</p>
+          <div className="reg-plans">
+            <div
+              className={`reg-plan${formData.plan === "trial" ? " reg-plan--active" : ""}`}
+              onClick={() => setFormData({ ...formData, plan: "trial" })}
+            >
+              <span className="reg-plan-icon">☕</span>
+              <strong>Free Trial</strong>
+              <span className="reg-plan-price">7 days</span>
+              <span className="reg-plan-note">No payment needed</span>
             </div>
-            <div className={`plan-card ${formData.plan === "yearly" ? "active" : ""}`} onClick={() => setFormData({ ...formData, plan: "yearly" })}>
-              <span>🏅 Yearly</span><h3>Rs.1999</h3><p>Full access • 1 year</p>
+            <div
+              className={`reg-plan${formData.plan === "yearly" ? " reg-plan--active" : ""}`}
+              onClick={() => setFormData({ ...formData, plan: "yearly" })}
+            >
+              <span className="reg-plan-icon">🏅</span>
+              <strong>Yearly</strong>
+              <span className="reg-plan-price">Rs. 1,999</span>
+              <span className="reg-plan-note">Full access · 1 year</span>
             </div>
           </div>
 
-          <div className="input-group"><input type="text" name="fullName" placeholder="Enter your full name" value={formData.fullName} onChange={handleChange} /></div>
-          <div className="input-group"><input type="email" name="email" placeholder="Enter your email" value={formData.email} onChange={handleChange} /></div>
-          <div className="input-group"><input type="tel" name="phone" placeholder="Enter your phone number" value={formData.phone} onChange={handleChange} /></div>
-          <div className="input-group">
-            <select name="businessType" value={formData.businessType} onChange={handleChange}>
-              <option value="">Select Business Type</option>
+          {/* two-column row: name + phone */}
+          <div className="reg-row">
+            <div className="lc-field">
+              <span className="lc-field-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                  <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input className="lc-input" type="text" name="fullName"
+                placeholder="Full name" value={formData.fullName} onChange={handleChange} />
+            </div>
+            <div className="lc-field">
+              <span className="lc-field-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                  <path d="M22 16.92v3a2 2 0 01-2.18 2A19.79 19.79 0 013.09 4.18 2 2 0 015.07 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L9.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+                </svg>
+              </span>
+              <input className="lc-input" type="tel" name="phone"
+                placeholder="Phone number" value={formData.phone} onChange={handleChange} />
+            </div>
+          </div>
+
+          {/* email */}
+          <div className="lc-field">
+            <span className="lc-field-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </span>
+            <input className="lc-input" type="email" name="email"
+              placeholder="Email address" value={formData.email} onChange={handleChange} />
+          </div>
+
+          {/* business type */}
+          <div className="lc-field">
+            <span className="lc-field-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+              </svg>
+            </span>
+            <select className="lc-input lc-select" name="businessType"
+              value={formData.businessType} onChange={handleChange}>
+              <option value="">Business type</option>
               <option value="hardware">Hardware Store</option>
               <option value="clothing">Clothing Store</option>
               <option value="grocery">Grocery Store</option>
             </select>
           </div>
-          <div className="input-group"><input type="password" name="password" placeholder="Enter your password" value={formData.password} onChange={handleChange} /></div>
-          <div className="input-group"><input type="password" name="confirmPassword" placeholder="Confirm password" value={formData.confirmPassword} onChange={handleChange} /></div>
 
-          <div className="terms">
-            <label className="terms-check-label">
-              <input type="checkbox" name="agree" checked={formData.agree} onChange={handleChange} />
-              {" "}I agree to the Terms &amp; Privacy
+          {/* passwords row */}
+          <div className="reg-row">
+            <div className="lc-field">
+              <span className="lc-field-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0110 0v4"/>
+                </svg>
+              </span>
+              <input className="lc-input" type="password" name="password"
+                placeholder="Password" value={formData.password} onChange={handleChange} />
+            </div>
+            <div className="lc-field">
+              <span className="lc-field-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0110 0v4"/>
+                </svg>
+              </span>
+              <input className="lc-input" type="password" name="confirmPassword"
+                placeholder="Confirm password" value={formData.confirmPassword} onChange={handleChange} />
+            </div>
+          </div>
+
+          {/* terms */}
+          <div className="reg-terms-row">
+            <label className="reg-agree-label">
+              <input type="checkbox" name="agree" className="lc-checkbox-input"
+                checked={formData.agree} onChange={handleChange} id="reg-agree" />
+              <span className="lc-checkmark" />
+              <span>I agree to the</span>
             </label>
-            <button type="button" className="terms-link" onClick={() => setShowTerms(true)}>
-              View Terms &amp; Privacy Policy
+            <button type="button" className="reg-terms-btn" onClick={() => setShowTerms(true)}>
+              Terms &amp; Privacy Policy
             </button>
           </div>
 
-          <button type="submit" className="signup-btn">Create Account</button>
+          {/* submit */}
+          <button type="submit" className="lc-submit" style={{ marginTop: "4px" }}>
+            Create Account
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
 
-          <div className="signup-link">
+          {/* login link */}
+          <p className="lc-signup">
             Already have an account?
             <Link to="/login"> Login</Link>
-          </div>
+          </p>
+
         </form>
       </div>
 
+      {/* ─── TERMS MODAL ─────────────────────────────── */}
       {showTerms && (
         <div className="terms-overlay" onClick={() => setShowTerms(false)}>
           <div className="terms-modal" onClick={(e) => e.stopPropagation()}>
@@ -97,15 +224,15 @@ function Register() {
             </div>
             <div className="terms-modal-body">
               {[
-                ["1. Acceptance of Terms", "By registering and using SmartInven, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the application."],
-                ["2. Use of the Application", "SmartInven is an inventory management tool designed for business use. You agree to use it only for lawful purposes and in accordance with these terms."],
-                ["3. Account Registration", "You must provide accurate and complete information when creating an account. You are responsible for all activities that occur under your account."],
-                ["4. Subscription & Payment", "SmartInven offers a 7-day free trial. After the trial period, a subscription is required. Payments are processed manually via QR code. Subscriptions are non-refundable once activated."],
-                ["5. Data & Privacy", "We collect and store data necessary to provide the service. We do not sell your personal data to third parties."],
-                ["6. Data Security", "We implement industry-standard security measures. However, no method of transmission over the internet is 100% secure."],
-                ["7. Intellectual Property", "All content and functionality of SmartInven are owned by Elevate and protected by intellectual property laws."],
-                ["8. Termination", "We reserve the right to suspend or terminate your account at any time if you violate these terms."],
-                ["9. Changes to Terms", "We may update these Terms from time to time. Continued use constitutes acceptance of the new terms."],
+                ["1. Acceptance of Terms","By registering and using SmartInven, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the application."],
+                ["2. Use of the Application","SmartInven is an inventory management tool designed for business use. You agree to use it only for lawful purposes and in accordance with these terms."],
+                ["3. Account Registration","You must provide accurate and complete information when creating an account. You are responsible for all activities that occur under your account."],
+                ["4. Subscription & Payment","SmartInven offers a 7-day free trial. After the trial period, a subscription is required. Payments are processed manually via QR code. Subscriptions are non-refundable once activated."],
+                ["5. Data & Privacy","We collect and store data necessary to provide the service. We do not sell your personal data to third parties."],
+                ["6. Data Security","We implement industry-standard security measures. However, no method of transmission over the internet is 100% secure."],
+                ["7. Intellectual Property","All content and functionality of SmartInven are owned by Elevate and protected by intellectual property laws."],
+                ["8. Termination","We reserve the right to suspend or terminate your account at any time if you violate these terms."],
+                ["9. Changes to Terms","We may update these Terms from time to time. Continued use constitutes acceptance of the new terms."],
               ].map(([title, text]) => (
                 <div className="terms-section" key={title}>
                   <h3>{title}</h3><p>{text}</p>
@@ -117,7 +244,10 @@ function Register() {
               </div>
             </div>
             <div className="terms-modal-footer">
-              <button className="terms-accept-btn" onClick={() => { setFormData({ ...formData, agree: true }); setShowTerms(false); }}>I Accept</button>
+              <button className="terms-accept-btn"
+                onClick={() => { setFormData({ ...formData, agree: true }); setShowTerms(false); }}>
+                I Accept
+              </button>
               <button className="terms-decline-btn" onClick={() => setShowTerms(false)}>Close</button>
             </div>
           </div>

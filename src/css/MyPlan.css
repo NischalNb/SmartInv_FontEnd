@@ -1,10 +1,10 @@
 /* ─── MY PLAN PAGE ──────────────────────────────────── */
 
 .myplan-page {
-    background: linear-gradient(160deg, #eef4ff 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, #f5f0e8 0%, #ede5d8 50%, #f0e8dc 100%);
     min-height: 100vh;
-    font-family: Segoe UI, sans-serif;
-    padding-bottom: 130px;
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 100px;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -21,56 +21,49 @@
 .myplan-back-btn {
     position: absolute;
     left: 20px;
-    background: linear-gradient(145deg, #ffffff, #eff6ff);
+    background: white;
     border: none;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #2563eb;
+    color: #7c5a3a;
     font-size: 16px;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 4px 10px rgba(37,99,235,.2),
-        0 8px 20px rgba(37,99,235,.12),
-        0 1px 3px rgba(0,0,0,.08);
+    box-shadow: 0 2px 8px rgba(124,90,58,.15), 0 1px 3px rgba(0,0,0,.07);
     transition: transform .2s, box-shadow .2s;
 }
 .myplan-back-btn:hover {
-    transform: translateY(-3px) scale(1.08);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 10px 24px rgba(37,99,235,.3),
-        0 4px 8px rgba(0,0,0,.1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(124,90,58,.25);
 }
 .myplan-title {
     font-size: 1.2rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #0f172a;
     margin: 0;
+    letter-spacing: -.2px;
 }
 
 /* ── STORE BANNER ── */
 .myplan-banner {
-    background: linear-gradient(135deg, #04153d, #0b2f85, #2563eb);
+    background: linear-gradient(135deg, #5a3d2a, #7c5a3a, #8b6846);
     border-radius: 24px;
-    margin: 4px 20px 16px;
+    margin: 4px 16px 16px;
     padding: 22px 20px 18px;
     box-shadow:
         0 2px 0 rgba(255,255,255,.15) inset,
-        0 12px 35px rgba(37,99,235,.45),
-        0 6px 12px rgba(0,0,0,.2);
-    transform: perspective(900px) rotateX(2deg);
+        0 12px 35px rgba(90,61,42,.45),
+        0 6px 12px rgba(0,0,0,.15);
     transition: transform .3s, box-shadow .3s;
 }
 .myplan-banner:hover {
-    transform: perspective(900px) rotateX(0deg) translateY(-3px);
+    transform: translateY(-3px);
     box-shadow:
         0 2px 0 rgba(255,255,255,.15) inset,
-        0 20px 50px rgba(37,99,235,.5);
+        0 20px 50px rgba(90,61,42,.5);
 }
 .myplan-banner-top {
     display: flex;
@@ -112,9 +105,7 @@
     letter-spacing: .3px;
     box-shadow: 0 2px 8px rgba(0,0,0,.15);
 }
-.myplan-trial-badge.active {
-    color: #16a34a;
-}
+.myplan-trial-badge.active { color: #16a34a; }
 
 /* PROGRESS */
 .myplan-progress-label {
@@ -122,14 +113,8 @@
     justify-content: space-between;
     margin-bottom: 8px;
 }
-.myplan-progress-label span {
-    font-size: 12px;
-    color: rgba(255,255,255,.75);
-}
-.myplan-progress-label span:last-child {
-    color: white;
-    font-weight: 700;
-}
+.myplan-progress-label span { font-size: 12px; color: rgba(255,255,255,.75); }
+.myplan-progress-label span:last-child { color: white; font-weight: 700; }
 .myplan-progress-track {
     height: 6px;
     background: rgba(255,255,255,.25);
@@ -140,28 +125,20 @@
 .myplan-progress-fill {
     height: 100%;
     border-radius: 10px;
-    background: linear-gradient(90deg, #93c5fd, #60a5fa);
+    background: linear-gradient(90deg, rgba(255,255,255,.6), white);
     transition: width .6s ease;
 }
-.myplan-progress-ends {
-    display: flex;
-    justify-content: space-between;
-}
-.myplan-progress-ends span {
-    font-size: 11px;
-    color: rgba(255,255,255,.6);
-}
+.myplan-progress-ends { display: flex; justify-content: space-between; }
+.myplan-progress-ends span { font-size: 11px; color: rgba(255,255,255,.6); }
 
 /* ── ALERT CARD ── */
 .myplan-alert {
-    margin: 0 20px 16px;
+    margin: 0 16px 16px;
     background: linear-gradient(135deg, #fff5f5, #fee2e2);
     border-radius: 20px;
     padding: 16px 18px;
     border: 1px solid rgba(254,202,202,.8);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.8) inset,
-        0 4px 14px rgba(220,38,38,.08);
+    box-shadow: 0 4px 14px rgba(220,38,38,.07);
 }
 .myplan-alert.active-alert {
     background: linear-gradient(135deg, #f0fdf4, #dcfce7);
@@ -173,73 +150,52 @@
     gap: 10px;
     margin-bottom: 10px;
 }
-.myplan-alert-top svg {
-    font-size: 18px;
-    color: #dc2626;
-    flex-shrink: 0;
-}
-.myplan-alert.active-alert .myplan-alert-top svg {
-    color: #16a34a;
-}
-.myplan-alert-top span {
-    font-size: 14px;
-    font-weight: 700;
-    color: #dc2626;
-}
-.myplan-alert.active-alert .myplan-alert-top span {
-    color: #16a34a;
-}
-.myplan-alert p {
-    font-size: 13px;
-    color: #374151;
-    line-height: 1.6;
-    margin: 0 0 14px;
-}
+.myplan-alert-top svg { font-size: 18px; color: #dc2626; flex-shrink: 0; }
+.myplan-alert.active-alert .myplan-alert-top svg { color: #16a34a; }
+.myplan-alert-top span { font-size: 14px; font-weight: 700; color: #dc2626; }
+.myplan-alert.active-alert .myplan-alert-top span { color: #16a34a; }
+.myplan-alert p { font-size: 13px; color: #374151; line-height: 1.6; margin: 0 0 14px; }
+
 .myplan-upgrade-btn {
     width: 100%;
     padding: 14px;
     border: none;
     border-radius: 14px;
-    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    background: linear-gradient(90deg, #7c5a3a, #8b6846);
     color: white;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     letter-spacing: .4px;
     box-shadow:
-        0 1px 0 rgba(255,255,255,.25) inset,
-        0 4px 14px rgba(37,99,235,.35);
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 4px 14px rgba(124,90,58,.35);
     transition: transform .2s, box-shadow .2s;
-    font-family: Segoe UI, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 .myplan-upgrade-btn:hover {
     transform: translateY(-2px);
     box-shadow:
-        0 1px 0 rgba(255,255,255,.25) inset,
-        0 8px 20px rgba(37,99,235,.45);
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 8px 20px rgba(124,90,58,.45);
 }
 
 /* ── WHAT'S INCLUDED ── */
 .myplan-included-card {
-    background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+    background: white;
     border-radius: 24px;
-    margin: 0 20px 16px;
+    margin: 0 16px 16px;
     overflow: hidden;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,1) inset,
-        0 8px 24px rgba(37,99,235,.1),
-        0 3px 8px rgba(0,0,0,.06);
-    border-top:    1px solid rgba(255,255,255,.9);
-    border-left:   1px solid rgba(255,255,255,.7);
-    border-right:  1px solid rgba(219,234,254,.5);
-    border-bottom: 1px solid rgba(219,234,254,.6);
+    box-shadow: 0 4px 16px rgba(124,90,58,.08), 0 2px 6px rgba(0,0,0,.04);
+    border: 1px solid rgba(210,190,165,.3);
 }
 .myplan-included-title {
     font-size: 15px;
     font-weight: 700;
     color: #0f172a;
     padding: 18px 20px 14px;
-    border-bottom: 1px solid rgba(219,234,254,.6);
+    border-bottom: 1px solid rgba(210,190,165,.3);
+    margin: 0;
 }
 .myplan-feature-row {
     display: flex;
@@ -256,15 +212,15 @@
     left: 56px;
     right: 0;
     height: 1px;
-    background: rgba(219,234,254,.6);
+    background: rgba(210,190,165,.3);
 }
-.myplan-feature-row:hover { background: rgba(239,246,255,.5); }
+.myplan-feature-row:hover { background: #fdf8f3; }
 .myplan-feature-icon {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: #dbeafe;
-    color: #2563eb;
+    background: #fdf3e7;
+    color: #8b6846;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -278,23 +234,22 @@
     margin: 0;
 }
 
-/* ── PLAN OPTIONS (upgrade modal) ── */
+/* ── UPGRADE SHEET ── */
 .myplan-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15,23,42,.55);
-    backdrop-filter: blur(4px);
+    background: rgba(90,61,42,.5);
+    backdrop-filter: blur(6px);
     display: flex;
     align-items: flex-end;
     justify-content: center;
     z-index: 300;
-    padding: 0;
 }
 .myplan-sheet {
     background: white;
     border-radius: 28px 28px 0 0;
     width: 100%;
-    max-width: 480px;
+    max-width: 540px;
     padding: 24px 24px 40px;
     box-shadow: 0 -10px 40px rgba(0,0,0,.2);
     animation: sheetUp .3s cubic-bezier(.34,1.56,.64,1);
@@ -306,13 +261,13 @@
 .myplan-sheet-handle {
     width: 40px;
     height: 4px;
-    background: #e2e8f0;
+    background: #e9e0d4;
     border-radius: 10px;
     margin: 0 auto 20px;
 }
 .myplan-sheet h3 {
     font-size: 1.1rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #0f172a;
     margin: 0 0 4px;
     text-align: center;
@@ -323,14 +278,10 @@
     text-align: center;
     margin: 0 0 20px;
 }
-.myplan-plan-options {
-    display: flex;
-    gap: 14px;
-    margin-bottom: 20px;
-}
+.myplan-plan-options { display: flex; gap: 14px; margin-bottom: 20px; }
 .myplan-plan-card {
     flex: 1;
-    border: 2px solid #e2e8f0;
+    border: 2px solid rgba(210,190,165,.5);
     border-radius: 18px;
     padding: 18px 14px;
     text-align: center;
@@ -338,66 +289,53 @@
     transition: border-color .2s, background .2s, transform .2s;
 }
 .myplan-plan-card:hover:not(.selected) {
-    border-color: #93c5fd;
+    border-color: #c4a882;
     transform: translateY(-2px);
 }
 .myplan-plan-card.selected {
-    border-color: #2563eb;
-    background: #eff6ff;
+    border-color: #7c5a3a;
+    background: #fdf8f3;
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(37,99,235,.15);
+    box-shadow: 0 4px 14px rgba(124,90,58,.15);
 }
 .myplan-plan-emoji { font-size: 1.6rem; display: block; margin-bottom: 8px; }
-.myplan-plan-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
-    margin: 0 0 6px;
-}
-.myplan-plan-price {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin: 0 0 4px;
-}
-.myplan-plan-card.selected .myplan-plan-price { color: #2563eb; }
-.myplan-plan-desc {
-    font-size: 11px;
-    color: #64748b;
-    margin: 0;
-}
+.myplan-plan-name  { font-size: 13px; font-weight: 600; color: #374151; margin: 0 0 6px; }
+.myplan-plan-price { font-size: 1.2rem; font-weight: 800; color: #0f172a; margin: 0 0 4px; }
+.myplan-plan-card.selected .myplan-plan-price { color: #7c5a3a; }
+.myplan-plan-desc  { font-size: 11px; color: #64748b; margin: 0; }
+
 .myplan-confirm-btn {
     width: 100%;
     padding: 15px;
     border: none;
     border-radius: 14px;
-    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    background: linear-gradient(90deg, #7c5a3a, #8b6846);
     color: white;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     box-shadow:
-        0 1px 0 rgba(255,255,255,.25) inset,
-        0 4px 14px rgba(37,99,235,.35);
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 4px 14px rgba(124,90,58,.35);
     transition: transform .2s, box-shadow .2s;
     margin-bottom: 10px;
-    font-family: Segoe UI, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 .myplan-confirm-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(37,99,235,.4);
+    box-shadow: 0 8px 20px rgba(124,90,58,.45);
 }
 .myplan-cancel-sheet-btn {
     width: 100%;
     padding: 13px;
-    border: 2px solid #e2e8f0;
+    border: 1.5px solid rgba(210,190,165,.5);
     border-radius: 14px;
     background: white;
-    color: #475569;
+    color: #6b5540;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color .2s;
-    font-family: Segoe UI, sans-serif;
+    transition: border-color .2s, color .2s;
+    font-family: 'Inter', sans-serif;
 }
-.myplan-cancel-sheet-btn:hover { border-color: #94a3b8; }
+.myplan-cancel-sheet-btn:hover { border-color: #c4a882; color: #3d2b14; }

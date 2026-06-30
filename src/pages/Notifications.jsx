@@ -4,6 +4,8 @@ import { FaArrowLeft } from "react-icons/fa";
 import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/Notifications.css";
+import "../css/Sidebar.css";
+import Sidebar from "../components/Sidebar";
 
 function Notifications() {
   const navigate = useNavigate();
@@ -16,10 +18,12 @@ function Notifications() {
   };
 
   return (
-    <div className="notif-page">
+    <>
+      <Sidebar />
+      <div className="notif-page with-sidebar">
 
-      {/* HEADER */}
-      <div className="notif-header">
+        {/* HEADER */}
+        <div className="notif-header">
         <button className="notif-back" onClick={() => navigate(-1)} aria-label="Go back">
           <FaArrowLeft />
         </button>
@@ -52,7 +56,8 @@ function Notifications() {
         </div>
       )}
 
-    </div>
+      </div>
+    </>
   );
 }
 

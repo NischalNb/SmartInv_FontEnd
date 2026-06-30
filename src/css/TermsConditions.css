@@ -1,10 +1,10 @@
 /* ─── TERMS & CONDITIONS PAGE ───────────────────────── */
 
 .terms-page {
-    background: linear-gradient(160deg, #eef4ff 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, #f5f0e8 0%, #ede5d8 50%, #f0e8dc 100%);
     min-height: 100vh;
-    font-family: Segoe UI, sans-serif;
-    padding-bottom: 130px;
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 100px;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -21,55 +21,53 @@
 .terms-page-back-btn {
     position: absolute;
     left: 20px;
-    background: linear-gradient(145deg, #ffffff, #eff6ff);
+    background: white;
     border: none;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #2563eb;
+    color: #7c5a3a;
     font-size: 16px;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 4px 10px rgba(37,99,235,.2),
-        0 8px 20px rgba(37,99,235,.12),
-        0 1px 3px rgba(0,0,0,.08);
+    box-shadow: 0 2px 8px rgba(124,90,58,.15), 0 1px 3px rgba(0,0,0,.07);
     transition: transform .2s, box-shadow .2s;
 }
 .terms-page-back-btn:hover {
-    transform: translateY(-3px) scale(1.08);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 10px 24px rgba(37,99,235,.3),
-        0 4px 8px rgba(0,0,0,.1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(124,90,58,.25);
 }
 .terms-page-title {
     font-size: 1.2rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #0f172a;
     margin: 0;
+    letter-spacing: -.2px;
 }
 
 /* ── HERO BANNER ── */
 .terms-hero {
-    background: linear-gradient(135deg, #04153d, #0b2f85, #2563eb);
+    background: linear-gradient(135deg, #5a3d2a, #7c5a3a, #8b6846);
     border-radius: 24px;
-    margin: 4px 20px 20px;
+    margin: 4px 16px 20px;
     padding: 24px 20px;
     display: flex;
     align-items: center;
     gap: 16px;
     box-shadow:
         0 2px 0 rgba(255,255,255,.15) inset,
-        0 12px 35px rgba(37,99,235,.4),
-        0 6px 12px rgba(0,0,0,.18);
-    transform: perspective(900px) rotateX(2deg);
-    transition: transform .3s;
+        0 12px 35px rgba(90,61,42,.4),
+        0 6px 12px rgba(0,0,0,.15);
+    transition: transform .3s, box-shadow .3s;
 }
-.terms-hero:hover { transform: perspective(900px) rotateX(0deg) translateY(-2px); }
+.terms-hero:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        0 2px 0 rgba(255,255,255,.15) inset,
+        0 20px 50px rgba(90,61,42,.5);
+}
 .terms-hero-icon {
     width: 50px;
     height: 50px;
@@ -97,25 +95,21 @@
     line-height: 1.5;
 }
 
-/* ── SECTION CARD ── */
+/* ── CONTENT CARD ── */
 .terms-content-card {
-    background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+    background: white;
     border-radius: 24px;
-    margin: 0 20px 16px;
+    margin: 0 16px 16px;
     overflow: hidden;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,1) inset,
-        0 8px 24px rgba(37,99,235,.1),
-        0 3px 8px rgba(0,0,0,.06);
-    border-top:    1px solid rgba(255,255,255,.9);
-    border-left:   1px solid rgba(255,255,255,.7);
-    border-right:  1px solid rgba(219,234,254,.5);
-    border-bottom: 1px solid rgba(219,234,254,.6);
+    box-shadow: 0 4px 16px rgba(124,90,58,.08), 0 2px 6px rgba(0,0,0,.04);
+    border: 1px solid rgba(210,190,165,.3);
 }
 .terms-item {
     padding: 16px 20px;
     position: relative;
+    transition: background .15s;
 }
+.terms-item:hover { background: #fdf8f3; }
 .terms-item:not(:last-child)::after {
     content: "";
     position: absolute;
@@ -123,7 +117,7 @@
     left: 20px;
     right: 20px;
     height: 1px;
-    background: rgba(219,234,254,.7);
+    background: rgba(210,190,165,.35);
 }
 .terms-item-header {
     display: flex;
@@ -135,8 +129,8 @@
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: #dbeafe;
-    color: #2563eb;
+    background: #fdf3e7;
+    color: #8b6846;
     font-size: 12px;
     font-weight: 700;
     display: flex;
@@ -158,7 +152,7 @@
     padding-left: 38px;
 }
 .terms-item-body a {
-    color: #2563eb;
+    color: #7c5a3a;
     font-weight: 600;
     text-decoration: none;
 }
@@ -168,6 +162,6 @@
 .terms-updated {
     text-align: center;
     font-size: 12px;
-    color: #94a3b8;
+    color: #a09080;
     padding: 8px 0 4px;
 }

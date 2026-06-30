@@ -1,0 +1,285 @@
+/* ════════════════════════════════════════════════════
+   STOCK IN/OUT MODAL - Brown Theme
+   ════════════════════════════════════════════════════ */
+
+.stock-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(90, 61, 42, 0.5);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+    animation: stockOverlayIn 0.25s ease;
+}
+
+@keyframes stockOverlayIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.stock-modal-box {
+    background: linear-gradient(180deg, #7c5a3a 0%, #6b4d31 100%);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow:
+        0 2px 0 rgba(255,255,255,.1) inset,
+        0 25px 60px rgba(0,0,0,.4),
+        0 8px 20px rgba(0,0,0,.3);
+    animation: stockModalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.stock-modal-box::-webkit-scrollbar {
+    display: none;
+}
+
+@keyframes stockModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ── HEADER ── */
+.stock-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+.stock-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.stock-modal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+
+.stock-modal-title h2 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: white;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
+
+.stock-modal-close {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.8);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s, color .2s, transform .2s;
+}
+
+.stock-modal-close:hover {
+    background: rgba(255,255,255,.2);
+    color: white;
+    transform: rotate(90deg);
+}
+
+/* ── BODY ── */
+.stock-modal-body {
+    padding: 20px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.stock-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stock-form-group label {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,.75);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stock-form-group input,
+.stock-form-group select,
+.stock-form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.15);
+    background: rgba(0,0,0,.25);
+    color: white;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border .2s, background .2s, box-shadow .2s;
+}
+
+.stock-form-group input::placeholder,
+.stock-form-group textarea::placeholder {
+    color: rgba(255,255,255,.4);
+}
+
+.stock-form-group input:focus,
+.stock-form-group select:focus,
+.stock-form-group textarea:focus {
+    border-color: rgba(255,255,255,.35);
+    background: rgba(0,0,0,.35);
+    box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+}
+
+.stock-form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='rgba(255,255,255,0.6)' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+}
+
+.stock-form-group select option {
+    background: #5a3d2a;
+    color: white;
+}
+
+.stock-form-group textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+/* TWO-COLUMN ROW */
+.stock-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* TOTAL VALUE PREVIEW */
+.stock-total-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 12px;
+    margin-top: 6px;
+}
+
+.stock-total-preview span {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,.7);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stock-total-preview strong {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
+
+/* ── FOOTER ── */
+.stock-modal-footer {
+    display: flex;
+    gap: 10px;
+    padding: 14px 24px 20px;
+    border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.stock-save-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: #16a34a;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 6px 18px rgba(22,163,74,.4);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.stock-save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 10px 24px rgba(22,163,74,.5);
+}
+
+.stock-save-btn:active {
+    transform: translateY(0);
+}
+
+.stock-cancel-btn {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    background: transparent;
+    color: rgba(255,255,255,.85);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: border-color .2s, background .2s, color .2s;
+}
+
+.stock-cancel-btn:hover {
+    border-color: rgba(255,255,255,.35);
+    background: rgba(255,255,255,.08);
+    color: white;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 580px) {
+    .stock-modal-box {
+        max-width: 100%;
+        max-height: 95vh;
+        border-radius: 20px 20px 0 0;
+        margin-top: auto;
+    }
+
+    .stock-form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-modal-footer {
+        flex-direction: column;
+    }
+}

@@ -1,33 +1,33 @@
 import { useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaHome, FaBox, FaChartBar, FaThLarge } from "react-icons/fa";
+import Sidebar from "./Sidebar";
 
 const NAV_ITEMS = [
-  { id: "dashboard", icon: <FaHome />,     label: "Home",      path: "/dashboard" },
-  { id: "inventory", icon: <FaBox />,      label: "Inventory", path: "/inventory" },
-  { id: "reports",   icon: <FaChartBar />, label: "Report",    path: "/reports"   },
-  { id: "more",      icon: <FaThLarge />,  label: "More",      path: "/more"      },
+  { id: "dashboard", path: "/dashboard" },
+  { id: "inventory", path: "/inventory" },
+  { id: "reports",   path: "/reports"   },
+  { id: "more",      path: "/more"      },
 ];
 
 function MainLayout({ children, active, onSnap, scrollRef }) {
-  const navigate    = useNavigate();
-  const rafRef      = useRef(null);
+  const navigate = useNavigate();
+  const rafRef   = useRef(null);
 
-  /* ── 3D parallax effect on scroll ── */
+  /* ── vertical parallax: fade + slight scale as sections scroll by ── */
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
 
-    let isScrolling = null;
+    let ticking = false;
 
-    const update3D = () => {
+    const update = () => {
       const sections = container.querySelectorAll(".snap-section");
-      const cw       = container.clientWidth;
-      const scrollX  = container.scrollLeft;
+      const ch       = container.clientHeight;
+      const scrollY  = container.scrollTop;
 
       sections.forEach((section, i) => {
-        const offset = (scrollX - i * cw) / cw;
-        const absOff = Math.abs(offset);
+        const offset  = (scrollY - i * ch) / ch;   // -1 … 0 … +1
+        const absOff  = Math.abs(offset);
 
         if (absOff >= 1) {
           section.style.opacity   = "0";
@@ -36,53 +36,49 @@ function MainLayout({ children, active, onSnap, scrollRef }) {
           return;
         }
 
-        const rotY   = offset * -18;
-        const scaleV = 1 - absOff * 0.08;
-        const transZ = absOff * -50;
-        const opac   = 1 - absOff * 0.5;
+        const translateY = offset * 30;             // subtle vertical drift
+        const scale      = 1 - absOff * 0.04;
+        const opac       = 1 - absOff * 0.45;
 
-        section.style.transform =
-          `perspective(900px) rotateY(${rotY}deg) scale(${scaleV}) translateZ(${transZ}px)`;
-        section.style.opacity = Math.max(0.5, opac);
-        section.style.filter  = absOff > 0.02
-          ? `brightness(${1 - absOff * 0.15})`
+        section.style.transform = `translateY(${translateY}px) scale(${scale})`;
+        section.style.opacity   = Math.max(0.55, opac);
+        section.style.filter    = absOff > 0.02
+          ? `brightness(${1 - absOff * 0.12})`
           : "none";
       });
+
+      ticking = false;
     };
 
     const onScroll = () => {
-
       container.querySelectorAll(".snap-section").forEach((s) => {
         s.style.transition = "none";
       });
 
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(update3D);
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
 
-      /* re-enable the settle transition once scrolling stops */
-      clearTimeout(isScrolling);
-      isScrolling = setTimeout(() => {
+      clearTimeout(rafRef.current);
+      rafRef.current = setTimeout(() => {
         container.querySelectorAll(".snap-section").forEach((s) => {
           s.style.transition =
             "transform .35s cubic-bezier(.34,1.2,.64,1), opacity .25s ease, filter .25s ease";
         });
-       
-        if (rafRef.current) cancelAnimationFrame(rafRef.current);
-        rafRef.current = requestAnimationFrame(update3D);
+        requestAnimationFrame(update);
       }, 80);
     };
 
-    update3D();
-
+    update();
     container.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       container.removeEventListener("scroll", onScroll);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      clearTimeout(isScrolling);
+      clearTimeout(rafRef.current);
     };
   }, [scrollRef]);
 
-
+  /* ── IntersectionObserver — fires onSnap when a section snaps in ── */
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
@@ -102,7 +98,7 @@ function MainLayout({ children, active, onSnap, scrollRef }) {
     return () => observer.disconnect();
   }, [scrollRef, onSnap]);
 
-  
+  /* ── Smooth-scroll to a section by id ── */
   const scrollTo = useCallback(
     (id) => {
       const container = scrollRef.current;
@@ -113,47 +109,19 @@ function MainLayout({ children, active, onSnap, scrollRef }) {
     [scrollRef]
   );
 
-  const handleNavClick = (item) => {
+  const handleNavSelect = (item) => {
     scrollTo(item.id);
     navigate(item.path, { replace: true });
   };
 
   return (
     <>
-      {/* ── HORIZONTAL SCROLL SNAP CONTAINER ── */}
+      {/* ── LEFT SIDEBAR ── */}
+      <Sidebar active={active} onSelect={handleNavSelect} />
+
+      {/* ── HORIZONTAL SCROLL-SNAP CONTAINER (offset by sidebar width) ── */}
       <div className="snap-container" ref={scrollRef}>
         {children}
-      </div>
-
-      {/* ── BOTTOM NAV ── */}
-      <div className="bottom-nav-wrap">
-        <div className="bottom-nav-notch" />
-        <div className="bottom-nav">
-          {NAV_ITEMS.slice(0, 2).map((item) => (
-            <div
-              key={item.id}
-              className={`nav-item${active === item.id ? " active" : ""}`}
-              onClick={() => handleNavClick(item)}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </div>
-          ))}
-
-          {/* FAB spacer */}
-          <div style={{ width: "62px" }} />
-
-          {NAV_ITEMS.slice(2).map((item) => (
-            <div
-              key={item.id}
-              className={`nav-item${active === item.id ? " active" : ""}`}
-              onClick={() => handleNavClick(item)}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </>
   );

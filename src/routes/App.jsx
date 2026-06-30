@@ -10,6 +10,9 @@ import ProfitLoss from "../pages/ProfitLoss";
 import MyPlan from "../pages/MyPlan";
 import AboutApp from "../pages/AboutApp";
 import TermsConditions from "../pages/TermsConditions";
+import StockIn from "../pages/StockIn";
+import StockOut from "../pages/StockOut";
+import Credit from "../pages/Credit";
 
 function App() {
   return (
@@ -33,6 +36,9 @@ function App() {
       <Route path="/my-plan"       element={<MyPlan />} />
       <Route path="/about"         element={<AboutApp />} />
       <Route path="/terms"         element={<TermsConditions />} />
+      <Route path="/stock-in"      element={<StockIn />} />
+      <Route path="/stock-out"     element={<StockOut />} />
+      <Route path="/credit"        element={<Credit />} />
     </Routes>
   );
 }

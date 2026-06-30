@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaBox, FaArrowDown, FaArrowUp,
@@ -74,27 +73,181 @@ function ActivityFeed() {
 }
 
 /* ── tiny SVG sparkline ─────────────────────────────── */
-function Sparkline({ color = "#2563eb", fill = "rgba(37,99,235,.12)", points }) {
-  const w = 80, h = 32;
-  const max = Math.max(...points);
-  const min = Math.min(...points);
-  const range = max - min || 1;
-  const xs = points.map((_, i) => (i / (points.length - 1)) * w);
-  const ys = points.map((v) => h - ((v - min) / range) * (h - 4) - 2);
-  const path = xs.map((x, i) => `${i === 0 ? "M" : "L"}${x},${ys[i]}`).join(" ");
-  const area = `${path} L${w},${h} L0,${h} Z`;
-  const dot  = { cx: xs[xs.length - 1], cy: ys[ys.length - 1] };
+/* replaced by Chart3D below — kept for reference */
+
+/* ── 3D BAR CHART ────────────────────────────────────
+   Renders an isometric-style bar chart with:
+   - front face  (main colour, animated height)
+   - top face    (lighter tint)
+   - side face   (darker tint for depth)
+   - animated grow-in on mount
+   - glow pulse on the tallest bar
+   ─────────────────────────────────────────────────── */
+function Chart3D({ color = "#2563eb", points }) {
+  const W = 130, H = 68;        /* total SVG canvas — wider and taller */
+  const DEPTH_X = 6, DEPTH_Y = 4;   /* isometric offset for top/side */
+  const BAR_W   = 9;
+  const BOTTOM  = H - 2;        /* y baseline */
+  const GAP     = (W - points.length * BAR_W) / (points.length + 1);
+
+  const max   = Math.max(...points) || 1;
+  const maxIdx = points.indexOf(Math.max(...points));
+
+  /* lighten / darken the accent colour for faces */
+  const hexToRgb = (hex) => {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return [r,g,b];
+  };
+  const [r,g,b] = hexToRgb(color);
+  const front = color;
+  const top   = `rgba(${Math.min(r+60,255)},${Math.min(g+60,255)},${Math.min(b+60,255)},0.95)`;
+  const side  = `rgba(${Math.max(r-40,0)},${Math.max(g-40,0)},${Math.max(b-40,0)},0.85)`;
+
+  /* unique id per chart for the clip/gradient */
+  const uid = color.replace("#","");
+
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ overflow: "visible" }}>
+    <svg
+      width="100%" height={H}
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio="xMidYMid meet"
+      style={{ overflow: "visible", display: "block" }}
+    >
       <defs>
-        <linearGradient id={`sg-${color.replace("#","")}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.25" />
-          <stop offset="100%" stopColor={color} stopOpacity="0.02" />
+        {/* shimmer gradient sweeping left→right */}
+        <linearGradient id={`shimmer-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stopColor="white" stopOpacity="0" />
+          <stop offset="50%"  stopColor="white" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+          <animateTransform
+            attributeName="gradientTransform"
+            type="translate"
+            from="-1 0" to="2 0"
+            dur="2.4s"
+            repeatCount="indefinite"
+          />
         </linearGradient>
+
+        {/* glow filter for tallest bar */}
+        <filter id={`glow-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="2.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
-      <path d={area} fill={`url(#sg-${color.replace("#","")})`} />
-      <path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={dot.cx} cy={dot.cy} r="3.5" fill={color} />
+
+      {points.map((v, i) => {
+        const barH  = Math.max(2, (v / max) * (H - DEPTH_Y - 6));
+        const x     = GAP + i * (BAR_W + GAP);
+        const yTop  = BOTTOM - barH;
+        const isMax = i === maxIdx;
+
+        /* ── face coords ── */
+        /* front face: rect from (x, yTop) → (x+BAR_W, BOTTOM) */
+        /* top face:   parallelogram above the front */
+        /* side face:  right side depth */
+
+        const topFace = [
+          `${x},${yTop}`,
+          `${x + DEPTH_X},${yTop - DEPTH_Y}`,
+          `${x + BAR_W + DEPTH_X},${yTop - DEPTH_Y}`,
+          `${x + BAR_W},${yTop}`,
+        ].join(" ");
+
+        const sideFace = [
+          `${x + BAR_W},${yTop}`,
+          `${x + BAR_W + DEPTH_X},${yTop - DEPTH_Y}`,
+          `${x + BAR_W + DEPTH_X},${BOTTOM - DEPTH_Y}`,
+          `${x + BAR_W},${BOTTOM}`,
+        ].join(" ");
+
+        /* animate bar height growing from 0 → barH */
+        const animId = `bar-${uid}-${i}`;
+
+        return (
+          <g key={i} filter={isMax ? `url(#glow-${uid})` : undefined}>
+            {/* FRONT FACE — grows up with animateTransform */}
+            <g style={{ transformBox: "fill-box", transformOrigin: "center bottom" }}>
+              <rect
+                x={x} y={yTop}
+                width={BAR_W} height={barH}
+                fill={front}
+                rx="1.5"
+              >
+                <animate
+                  attributeName="height"
+                  from="0" to={barH}
+                  dur="0.7s"
+                  begin={`${i * 0.07}s`}
+                  fill="freeze"
+                  calcMode="spline"
+                  keySplines="0.34 1.2 0.64 1"
+                  keyTimes="0;1"
+                />
+                <animate
+                  attributeName="y"
+                  from={BOTTOM} to={yTop}
+                  dur="0.7s"
+                  begin={`${i * 0.07}s`}
+                  fill="freeze"
+                  calcMode="spline"
+                  keySplines="0.34 1.2 0.64 1"
+                  keyTimes="0;1"
+                />
+              </rect>
+
+              {/* shimmer overlay on front */}
+              <rect
+                x={x} y={yTop}
+                width={BAR_W} height={barH}
+                fill={`url(#shimmer-${uid})`}
+                rx="1.5"
+                style={{ pointerEvents: "none" }}
+              />
+            </g>
+
+            {/* TOP FACE */}
+            <polygon points={topFace} fill={top} opacity="0.9">
+              <animate
+                attributeName="opacity"
+                from="0" to="0.9"
+                dur="0.3s"
+                begin={`${i * 0.07 + 0.5}s`}
+                fill="freeze"
+              />
+            </polygon>
+
+            {/* SIDE FACE */}
+            <polygon points={sideFace} fill={side} opacity="0.85">
+              <animate
+                attributeName="opacity"
+                from="0" to="0.85"
+                dur="0.3s"
+                begin={`${i * 0.07 + 0.5}s`}
+                fill="freeze"
+              />
+            </polygon>
+
+            {/* pulse ring on tallest bar */}
+            {isMax && (
+              <circle
+                cx={x + BAR_W / 2 + DEPTH_X / 2}
+                cy={yTop - DEPTH_Y - 3}
+                r="4"
+                fill={color}
+                opacity="0.9"
+              >
+                <animate attributeName="r"     values="3;6;3"   dur="1.8s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values=".9;0;.9" dur="1.8s" repeatCount="indefinite" />
+              </circle>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -160,18 +313,6 @@ const SUMMARY = [
 function DashboardContent() {
   const navigate = useNavigate();
 
-  const [truckActive,  setTruckActive]  = useState(false);
-  const [boxActive,    setBoxActive]    = useState(false);
-  const [stockInAnim,  setStockInAnim]  = useState(false);
-  const [stockOutAnim, setStockOutAnim] = useState(false);
-  const [coinAnim,     setCoinAnim]     = useState(false);
-  const [gridAnim,     setGridAnim]     = useState(false);
-
-  const trigger = (setter, cb, ms = 1000) => {
-    setter(true);
-    setTimeout(() => { setter(false); cb(); }, ms);
-  };
-
   return (
     <div className="dashboard">
 
@@ -230,12 +371,14 @@ function DashboardContent() {
               <p className="db-ov-label">{s.label}</p>
               <p className="db-ov-value">{s.value}</p>
               <div className="db-ov-bottom">
-                <span className={`db-ov-pct ${s.up ? "up" : "down"}`}>
-                  {s.up ? "↑" : "↓"} {s.pct}
-                </span>
-                <span className="db-ov-vs">vs last month</span>
+                <div className="db-ov-bottom-row">
+                  <span className={`db-ov-pct ${s.up ? "up" : "down"}`}>
+                    {s.up ? "↑" : "↓"} {s.pct}
+                  </span>
+                  <span className="db-ov-vs">vs last month</span>
+                </div>
                 <div className="db-ov-spark">
-                  <Sparkline color={s.color} points={s.points} />
+                  <Chart3D color={s.color} points={s.points} />
                 </div>
               </div>
             </div>
@@ -247,47 +390,33 @@ function DashboardContent() {
       <h2 className="section-title">Quick Actions</h2>
       <div className="actions-grid">
 
-        <div className="action" onClick={() => trigger(setBoxActive, () => navigate("/products"), 800)}>
-          <div className="action-anim-wrap">
-            <FaBox className={boxActive ? "anim-box-drop" : ""} />
-          </div>
+        <div className="action action--add" onClick={() => navigate("/products")}>
+          <div className="action-icon-pill"><FaBox /></div>
           <span>Add Items</span>
         </div>
 
-        <div className="action" onClick={() => trigger(setStockInAnim, () => navigate("/inventory"), 700)}>
-          <div className="action-anim-wrap">
-            <FaArrowDown className={stockInAnim ? "anim-bounce-down" : ""} />
-          </div>
+        <div className="action action--stockin" onClick={() => navigate("/stock-in")}>
+          <div className="action-icon-pill"><FaArrowDown /></div>
           <span>Stock In</span>
         </div>
 
-        <div className="action" onClick={() => trigger(setStockOutAnim, () => navigate("/inventory"), 700)}>
-          <div className="action-anim-wrap">
-            <FaArrowUp className={stockOutAnim ? "anim-shoot-up" : ""} />
-          </div>
+        <div className="action action--stockout" onClick={() => navigate("/stock-out")}>
+          <div className="action-icon-pill"><FaArrowUp /></div>
           <span>Stock Out</span>
         </div>
 
-        <div className="action" onClick={() => trigger(setCoinAnim, () => alert("Credit coming soon"), 900)}>
-          <div className="action-anim-wrap">
-            <FaMoneyBill className={coinAnim ? "anim-coin-flip" : ""} />
-          </div>
+        <div className="action action--credit" onClick={() => navigate("/credit")}>
+          <div className="action-icon-pill"><FaMoneyBill /></div>
           <span>Credit</span>
         </div>
 
-        <div className="action supplier-action" onClick={() => trigger(setTruckActive, () => navigate("/supplier"), 1400)}>
-          {truckActive ? (
-            <div className="truck-in-card"><FaTruck className="truck-moving" /></div>
-          ) : (
-            <div className="action-anim-wrap"><FaTruck /></div>
-          )}
+        <div className="action action--supplier" onClick={() => navigate("/supplier")}>
+          <div className="action-icon-pill"><FaTruck /></div>
           <span>Supplier</span>
         </div>
 
-        <div className="action" onClick={() => trigger(setGridAnim, () => navigate("/categories"), 800)}>
-          <div className="action-anim-wrap">
-            <FaThLarge className={gridAnim ? "anim-grid-shuffle" : ""} />
-          </div>
+        <div className="action action--category" onClick={() => navigate("/categories")}>
+          <div className="action-icon-pill"><FaThLarge /></div>
           <span>Category</span>
         </div>
 

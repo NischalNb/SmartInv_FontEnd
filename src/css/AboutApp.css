@@ -1,10 +1,10 @@
 /* ─── ABOUT APP PAGE ────────────────────────────────── */
 
 .about-page {
-    background: linear-gradient(160deg, #eef4ff 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, #f5f0e8 0%, #ede5d8 50%, #f0e8dc 100%);
     min-height: 100vh;
-    font-family: Segoe UI, sans-serif;
-    padding-bottom: 130px;
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 100px;
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -21,43 +21,37 @@
 .about-back-btn {
     position: absolute;
     left: 20px;
-    background: linear-gradient(145deg, #ffffff, #eff6ff);
+    background: white;
     border: none;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #2563eb;
+    color: #7c5a3a;
     font-size: 16px;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 4px 10px rgba(37,99,235,.2),
-        0 8px 20px rgba(37,99,235,.12),
-        0 1px 3px rgba(0,0,0,.08);
+    box-shadow: 0 2px 8px rgba(124,90,58,.15), 0 1px 3px rgba(0,0,0,.07);
     transition: transform .2s, box-shadow .2s;
 }
 .about-back-btn:hover {
-    transform: translateY(-3px) scale(1.08);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 10px 24px rgba(37,99,235,.3),
-        0 4px 8px rgba(0,0,0,.1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(124,90,58,.25);
 }
 .about-header-title {
     font-size: 1.2rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #0f172a;
     margin: 0;
+    letter-spacing: -.2px;
 }
 
 /* ── HERO CARD ── */
 .about-hero {
-    background: linear-gradient(135deg, #04153d, #0b2f85, #2563eb);
+    background: linear-gradient(135deg, #5a3d2a, #7c5a3a, #8b6846);
     border-radius: 28px;
-    margin: 4px 20px 20px;
+    margin: 4px 16px 20px;
     padding: 32px 24px;
     display: flex;
     flex-direction: column;
@@ -65,13 +59,15 @@
     gap: 12px;
     box-shadow:
         0 2px 0 rgba(255,255,255,.15) inset,
-        0 12px 35px rgba(37,99,235,.45),
-        0 6px 12px rgba(0,0,0,.2);
-    transform: perspective(900px) rotateX(2deg);
+        0 12px 35px rgba(90,61,42,.45),
+        0 6px 12px rgba(0,0,0,.15);
     transition: transform .3s, box-shadow .3s;
 }
 .about-hero:hover {
-    transform: perspective(900px) rotateX(0deg) translateY(-3px);
+    transform: translateY(-3px);
+    box-shadow:
+        0 2px 0 rgba(255,255,255,.15) inset,
+        0 20px 50px rgba(90,61,42,.5);
 }
 .about-app-icon {
     width: 72px;
@@ -88,7 +84,7 @@
 }
 .about-app-name {
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 800;
     color: white;
     margin: 0;
     text-shadow: 0 2px 4px rgba(0,0,0,.2);
@@ -111,29 +107,25 @@
     margin-top: 4px;
 }
 
-/* ── INFO CARDS ── */
+/* ── SECTION LABEL ── */
 .about-section-label {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    color: #64748b;
+    color: #8b6846;
     text-transform: uppercase;
     letter-spacing: .8px;
-    padding: 0 20px;
+    padding: 0 16px;
     margin: 0 0 8px;
 }
+
+/* ── INFO CARD ── */
 .about-card {
-    background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+    background: white;
     border-radius: 20px;
-    margin: 0 20px 16px;
+    margin: 0 16px 16px;
     padding: 18px 20px;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,1) inset,
-        0 8px 24px rgba(37,99,235,.1),
-        0 3px 8px rgba(0,0,0,.06);
-    border-top:    1px solid rgba(255,255,255,.9);
-    border-left:   1px solid rgba(255,255,255,.7);
-    border-right:  1px solid rgba(219,234,254,.5);
-    border-bottom: 1px solid rgba(219,234,254,.6);
+    box-shadow: 0 4px 16px rgba(124,90,58,.08), 0 2px 6px rgba(0,0,0,.04);
+    border: 1px solid rgba(210,190,165,.3);
 }
 .about-card p {
     font-size: 14px;
@@ -147,32 +139,30 @@
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 12px;
-    margin: 0 20px 16px;
+    margin: 0 16px 16px;
 }
 .about-stat-item {
-    background: linear-gradient(145deg, #f0f7ff, #e4efff);
+    background: white;
     border-radius: 18px;
     padding: 16px 12px;
     text-align: center;
-    border-top:    1px solid rgba(255,255,255,.9);
-    border-left:   1px solid rgba(255,255,255,.7);
-    border-right:  1px solid rgba(219,234,254,.4);
-    border-bottom: 1px solid rgba(219,234,254,.6);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 4px 12px rgba(37,99,235,.1);
-    transition: transform .2s;
+    border: 1px solid rgba(210,190,165,.3);
+    box-shadow: 0 2px 10px rgba(124,90,58,.07), 0 1px 3px rgba(0,0,0,.04);
+    transition: transform .2s, box-shadow .2s;
 }
-.about-stat-item:hover { transform: translateY(-3px); }
+.about-stat-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(124,90,58,.14);
+}
 .about-stat-val {
     font-size: 1.2rem;
-    font-weight: 700;
-    color: #2563eb;
+    font-weight: 800;
+    color: #7c5a3a;
     margin: 0 0 4px;
 }
 .about-stat-label {
     font-size: 11px;
-    color: #64748b;
+    color: #8b7355;
     margin: 0;
     text-transform: uppercase;
     letter-spacing: .4px;
@@ -183,20 +173,18 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    background: linear-gradient(160deg, #ffffff 0%, #f8fbff 100%);
+    background: white;
     border-radius: 18px;
     padding: 14px 18px;
-    margin: 0 20px 10px;
-    box-shadow:
-        0 1px 0 rgba(255,255,255,1) inset,
-        0 4px 14px rgba(37,99,235,.08);
-    border: 1px solid rgba(219,234,254,.7);
+    margin: 0 16px 10px;
+    box-shadow: 0 2px 10px rgba(124,90,58,.07), 0 1px 3px rgba(0,0,0,.04);
+    border: 1px solid rgba(210,190,165,.3);
     cursor: pointer;
     transition: transform .2s, box-shadow .2s;
 }
 .about-contact-row:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(37,99,235,.14);
+    box-shadow: 0 8px 22px rgba(124,90,58,.14);
 }
 .about-contact-icon {
     width: 40px;
@@ -218,8 +206,5 @@
     color: #0f172a;
     margin: 0 0 2px;
 }
-.about-contact-text span {
-    font-size: 12px;
-    color: #64748b;
-}
-.about-contact-arrow { font-size: 13px; color: #94a3b8; }
+.about-contact-text span { font-size: 12px; color: #64748b; }
+.about-contact-arrow { font-size: 13px; color: #c4a882; }

@@ -1,10 +1,10 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaFileContract, FaPlus } from "react-icons/fa";
 import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/TermsConditions.css";
-import Navbar from "../components/Navbar";
+import "../css/Sidebar.css";
+import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 
 const TERMS = [
@@ -52,15 +52,11 @@ const TERMS = [
 
 function TermsConditions() {
   const navigate = useNavigate();
-  const [fabSpinning, setFabSpinning] = useState(false);
-
-  const handleFabClick = () => {
-    setFabSpinning(true);
-    setTimeout(() => { setFabSpinning(false); navigate("/products"); }, 500);
-  };
 
   return (
-    <div className="terms-page">
+    <>
+      <Sidebar />
+      <div className="terms-page with-sidebar">
       <TopBar userName="Nischal Baral" />
 
       {/* ── HEADER ── */}
@@ -102,17 +98,12 @@ function TermsConditions() {
 
       <p className="terms-updated">Last updated: June 2025</p>
 
-      {/* FAB */}
-      <button
-        className={`fab${fabSpinning ? " spinning" : ""}`}
-        onClick={handleFabClick}
-        title="Add new item"
-      >
+      <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
 
-      <Navbar />
     </div>
+    </>
   );
 }
 

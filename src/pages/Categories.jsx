@@ -10,7 +10,8 @@ import "../css/Dashboard.css";
 import "../css/layout.css";
 import "../css/MainLayout.css";
 import "../css/Categories.css";
-import Navbar from "../components/Navbar";
+import "../css/Sidebar.css";
+import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 import AddCategoryForm from "../components/AddCategoryForm";
 import { usePageTransition } from "../hooks/usePageTransition";
@@ -112,7 +113,10 @@ function Categories() {
   };
 
   return (
-    <div className="categories-page page-transition-wrap" ref={wrapRef}>
+    <>
+      <Sidebar />
+
+      <div className="categories-page with-sidebar" ref={wrapRef}>
       <TopBar userName="Nischal Baral" />
 
       {/* HEADER */}
@@ -215,8 +219,8 @@ function Categories() {
         <FaPlus />
       </button>
 
-      <Navbar />
-    </div>
+      </div>
+    </>
   );
 }
 
