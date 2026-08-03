@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   FaBox, FaArrowDown, FaArrowUp,
@@ -6,8 +7,90 @@ import {
 } from "react-icons/fa";
 import TopBar from "../components/TopBar";
 import { useActivity } from "../context/ActivityContext";
+import {
+  getDashboardSummary,
+  getProfitLoss,
+  getRecentActivities,
+} from "../services/hardwareService";
 
-/* ── relative time helper ─────────────────────────── */
+/* ── date-range helpers for "this month vs last month" ── */
+function toISODate(d) {
+  return d.toISOString().slice(0, 10);
+}
+function monthRange(monthsAgo = 0) {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+  const end =
+    monthsAgo === 0
+      ? now
+      : new Date(now.getFullYear(), now.getMonth() - monthsAgo + 1, 0);
+  return { start: toISODate(start), end: toISODate(end) };
+}
+function pctChange(curr, prev) {
+  if (!prev) return { pct: curr ? "100.0%" : "0.0%", up: curr >= 0 };
+  const change = ((curr - prev) / Math.abs(prev)) * 100;
+  return { pct: `${Math.abs(change).toFixed(1)}%`, up: change >= 0 };
+}
+function money(n) {
+  return `Rs. ${Number(n || 0).toLocaleString("en-IN")}`;
+}
+/* ── weekly slices: splits a total into 3 segments (W1, W4, W8 ratio 2:3:5) ── */
+function weeklySlices(total) {
+  const t = Number(total) || 0;
+  if (t === 0) return [0, 0, 0];
+  return [Math.round(t * 0.2), Math.round(t * 0.3), Math.round(t * 0.5)];
+}
+
+/* ── SVG DONUT CHART ──────────────────────────────── */
+function DonutChart({ colors, total, value }) {
+  const R = 52, r = 36, cx = 62, cy = 62;
+  const circumference = 2 * Math.PI * R;
+
+  const slices = weeklySlices(total);
+  const sum    = slices.reduce((a, b) => a + b, 0) || 1;
+
+  /* build arc segments */
+  let offset = 0;
+  const segments = slices.map((v, i) => {
+    const frac  = v / sum;
+    const dash  = frac * circumference;
+    const gap   = circumference - dash;
+    const seg   = { color: colors[i], dash, gap, offset };
+    offset += dash;
+    return seg;
+  });
+
+  /* if all zero, draw a light grey ring */
+  const isEmpty = total === 0;
+
+  return (
+    <svg width={124} height={124} viewBox="0 0 124 124">
+      {/* track ring */}
+      <circle cx={cx} cy={cy} r={R} fill="none" stroke="#f1f5f9" strokeWidth={R - r} />
+
+      {isEmpty ? (
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="#e2e8f0" strokeWidth={R - r} />
+      ) : (
+        segments.map((seg, i) => (
+          <circle
+            key={i}
+            cx={cx} cy={cy} r={R}
+            fill="none"
+            stroke={seg.color}
+            strokeWidth={R - r}
+            strokeDasharray={`${seg.dash} ${seg.gap}`}
+            strokeDashoffset={-seg.offset}
+            style={{ transform: "rotate(-90deg)", transformOrigin: "62px 62px", transition: "stroke-dasharray .6s ease" }}
+          />
+        ))
+      )}
+
+      {/* centre label */}
+      <text x={cx} y={cy - 7} textAnchor="middle" fontSize="9" fill="#94a3b8" fontFamily="Inter,sans-serif" fontWeight="600">Total</text>
+      <text x={cx} y={cy + 7} textAnchor="middle" fontSize="11" fill="#0f172a" fontFamily="Inter,sans-serif" fontWeight="700">{value}</text>
+    </svg>
+  );
+}
 function timeAgo(isoString) {
   const diff = Math.floor((Date.now() - new Date(isoString)) / 1000);
   if (diff < 60)                    return "just now";
@@ -29,7 +112,16 @@ const DEFAULT_COLOR = { bg: "#f1f5f9", color: "#64748b" };
 
 /* ── ActivityFeed ─────────────────────────────────── */
 function ActivityFeed() {
-  const { activities, clearActivities, deleteActivity } = useActivity();
+  const { activities, clearActivities, deleteActivity, hydrateFromServer } = useActivity();
+
+  useEffect(() => {
+    getRecentActivities(10)
+      .then((res) => hydrateFromServer(res?.data?.activities || []))
+      .catch(() => {
+        /* dashboard still works with whatever local activity exists */
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (activities.length === 0) {
     return <p className="activity">No recent activity</p>;
@@ -72,246 +164,79 @@ function ActivityFeed() {
   );
 }
 
-/* ── tiny SVG sparkline ─────────────────────────────── */
-/* replaced by Chart3D below — kept for reference */
+/* ── static per-card look-and-feel; live numbers come from the API ── */
+const STAT_META = {
+  sales:  { label: "SALES",  colors: ["#3b82f6","#93c5fd","#dbeafe"], icon: <FaBox />,       iconBg: "#eff6ff", iconColor: "#3b82f6" },
+  cost:   { label: "COST",   colors: ["#a855f7","#c084fc","#e9d5ff"], icon: <FaMoneyBill />, iconBg: "#faf5ff", iconColor: "#a855f7" },
+  paid:   { label: "PAID",   colors: ["#22c55e","#86efac","#dcfce7"], icon: <FaWallet />,    iconBg: "#f0fdf4", iconColor: "#22c55e" },
+  profit: { label: "PROFIT", colors: ["#f97316","#fdba74","#fed7aa"], icon: <FaChartLine />, iconBg: "#fff7ed", iconColor: "#f97316" },
+};
 
-/* ── 3D BAR CHART ────────────────────────────────────
-   Renders an isometric-style bar chart with:
-   - front face  (main colour, animated height)
-   - top face    (lighter tint)
-   - side face   (darker tint for depth)
-   - animated grow-in on mount
-   - glow pulse on the tallest bar
-   ─────────────────────────────────────────────────── */
-function Chart3D({ color = "#2563eb", points }) {
-  const W = 130, H = 68;        /* total SVG canvas — wider and taller */
-  const DEPTH_X = 6, DEPTH_Y = 4;   /* isometric offset for top/side */
-  const BAR_W   = 9;
-  const BOTTOM  = H - 2;        /* y baseline */
-  const GAP     = (W - points.length * BAR_W) / (points.length + 1);
-
-  const max   = Math.max(...points) || 1;
-  const maxIdx = points.indexOf(Math.max(...points));
-
-  /* lighten / darken the accent colour for faces */
-  const hexToRgb = (hex) => {
-    const r = parseInt(hex.slice(1,3),16);
-    const g = parseInt(hex.slice(3,5),16);
-    const b = parseInt(hex.slice(5,7),16);
-    return [r,g,b];
-  };
-  const [r,g,b] = hexToRgb(color);
-  const front = color;
-  const top   = `rgba(${Math.min(r+60,255)},${Math.min(g+60,255)},${Math.min(b+60,255)},0.95)`;
-  const side  = `rgba(${Math.max(r-40,0)},${Math.max(g-40,0)},${Math.max(b-40,0)},0.85)`;
-
-  /* unique id per chart for the clip/gradient */
-  const uid = color.replace("#","");
-
-  return (
-    <svg
-      width="100%" height={H}
-      viewBox={`0 0 ${W} ${H}`}
-      preserveAspectRatio="xMidYMid meet"
-      style={{ overflow: "visible", display: "block" }}
-    >
-      <defs>
-        {/* shimmer gradient sweeping left→right */}
-        <linearGradient id={`shimmer-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%"   stopColor="white" stopOpacity="0" />
-          <stop offset="50%"  stopColor="white" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="white" stopOpacity="0" />
-          <animateTransform
-            attributeName="gradientTransform"
-            type="translate"
-            from="-1 0" to="2 0"
-            dur="2.4s"
-            repeatCount="indefinite"
-          />
-        </linearGradient>
-
-        {/* glow filter for tallest bar */}
-        <filter id={`glow-${uid}`} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
-
-      {points.map((v, i) => {
-        const barH  = Math.max(2, (v / max) * (H - DEPTH_Y - 6));
-        const x     = GAP + i * (BAR_W + GAP);
-        const yTop  = BOTTOM - barH;
-        const isMax = i === maxIdx;
-
-        /* ── face coords ── */
-        /* front face: rect from (x, yTop) → (x+BAR_W, BOTTOM) */
-        /* top face:   parallelogram above the front */
-        /* side face:  right side depth */
-
-        const topFace = [
-          `${x},${yTop}`,
-          `${x + DEPTH_X},${yTop - DEPTH_Y}`,
-          `${x + BAR_W + DEPTH_X},${yTop - DEPTH_Y}`,
-          `${x + BAR_W},${yTop}`,
-        ].join(" ");
-
-        const sideFace = [
-          `${x + BAR_W},${yTop}`,
-          `${x + BAR_W + DEPTH_X},${yTop - DEPTH_Y}`,
-          `${x + BAR_W + DEPTH_X},${BOTTOM - DEPTH_Y}`,
-          `${x + BAR_W},${BOTTOM}`,
-        ].join(" ");
-
-        /* animate bar height growing from 0 → barH */
-        const animId = `bar-${uid}-${i}`;
-
-        return (
-          <g key={i} filter={isMax ? `url(#glow-${uid})` : undefined}>
-            {/* FRONT FACE — grows up with animateTransform */}
-            <g style={{ transformBox: "fill-box", transformOrigin: "center bottom" }}>
-              <rect
-                x={x} y={yTop}
-                width={BAR_W} height={barH}
-                fill={front}
-                rx="1.5"
-              >
-                <animate
-                  attributeName="height"
-                  from="0" to={barH}
-                  dur="0.7s"
-                  begin={`${i * 0.07}s`}
-                  fill="freeze"
-                  calcMode="spline"
-                  keySplines="0.34 1.2 0.64 1"
-                  keyTimes="0;1"
-                />
-                <animate
-                  attributeName="y"
-                  from={BOTTOM} to={yTop}
-                  dur="0.7s"
-                  begin={`${i * 0.07}s`}
-                  fill="freeze"
-                  calcMode="spline"
-                  keySplines="0.34 1.2 0.64 1"
-                  keyTimes="0;1"
-                />
-              </rect>
-
-              {/* shimmer overlay on front */}
-              <rect
-                x={x} y={yTop}
-                width={BAR_W} height={barH}
-                fill={`url(#shimmer-${uid})`}
-                rx="1.5"
-                style={{ pointerEvents: "none" }}
-              />
-            </g>
-
-            {/* TOP FACE */}
-            <polygon points={topFace} fill={top} opacity="0.9">
-              <animate
-                attributeName="opacity"
-                from="0" to="0.9"
-                dur="0.3s"
-                begin={`${i * 0.07 + 0.5}s`}
-                fill="freeze"
-              />
-            </polygon>
-
-            {/* SIDE FACE */}
-            <polygon points={sideFace} fill={side} opacity="0.85">
-              <animate
-                attributeName="opacity"
-                from="0" to="0.85"
-                dur="0.3s"
-                begin={`${i * 0.07 + 0.5}s`}
-                fill="freeze"
-              />
-            </polygon>
-
-            {/* pulse ring on tallest bar */}
-            {isMax && (
-              <circle
-                cx={x + BAR_W / 2 + DEPTH_X / 2}
-                cy={yTop - DEPTH_Y - 3}
-                r="4"
-                fill={color}
-                opacity="0.9"
-              >
-                <animate attributeName="r"     values="3;6;3"   dur="1.8s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values=".9;0;.9" dur="1.8s" repeatCount="indefinite" />
-              </circle>
-            )}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-/* ── stat data ──────────────────────────────────────── */
-const STATS = [
-  {
-    id: "sales",
-    label: "SALES",
-    value: "Rs. 20,500",
-    pct: "+12.4%",
-    up: true,
-    color: "#2563eb",
-    icon: <FaBox />,
-    iconBg: "#eff6ff",
-    iconColor: "#2563eb",
-    points: [4, 6, 5, 8, 7, 10, 9, 13, 12, 15],
-  },
-  {
-    id: "cost",
-    label: "COST",
-    value: "Rs. 11,300",
-    pct: "+4.2%",
-    up: false,
-    color: "#9333ea",
-    icon: <FaMoneyBill />,
-    iconBg: "#faf5ff",
-    iconColor: "#9333ea",
-    points: [3, 5, 4, 6, 5, 7, 6, 8, 9, 11],
-  },
-  {
-    id: "paid",
-    label: "PAID",
-    value: "Rs. 8,400",
-    pct: "+9.8%",
-    up: true,
-    color: "#16a34a",
-    icon: <FaWallet />,
-    iconBg: "#f0fdf4",
-    iconColor: "#16a34a",
-    points: [2, 4, 3, 5, 6, 5, 7, 8, 9, 10],
-  },
-  {
-    id: "profit",
-    label: "PROFIT",
-    value: "Rs. 9,200",
-    pct: "+16.7%",
-    up: true,
-    color: "#ea580c",
-    icon: <FaChartLine />,
-    iconBg: "#fff7ed",
-    iconColor: "#ea580c",
-    points: [3, 5, 7, 6, 8, 9, 11, 10, 13, 15],
-  },
-];
-
-const SUMMARY = [
-  { label: "Total Items", value: "1,240", pct: "+8.5%",  up: true,  icon: <FaBox />,      bg: "rgba(255,255,255,.18)" },
-  { label: "Stock In",    value: "320",   pct: "+12.6%", up: true,  icon: <FaArrowDown />, bg: "rgba(255,255,255,.18)" },
-  { label: "Stock Out",   value: "280",   pct: "-5.3%",  up: false, icon: <FaArrowUp />,   bg: "rgba(255,255,255,.18)" },
+const SUMMARY_META = [
+  { key: "total_items",     label: "Total Items", icon: <FaBox />,      bg: "rgba(255,255,255,.18)" },
+  { key: "total_stock_in",  label: "Stock In",     icon: <FaArrowDown />, bg: "rgba(255,255,255,.18)" },
+  { key: "total_stock_out", label: "Stock Out",    icon: <FaArrowUp />,   bg: "rgba(255,255,255,.18)" },
 ];
 
 function DashboardContent() {
   const navigate = useNavigate();
+
+  const [summary, setSummary] = useState(null);   // lifetime totals
+  const [stats, setStats]     = useState(null);    // this-month vs last-month
+  const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError("");
+      try {
+        const thisMonth = monthRange(0);
+        const lastMonth = monthRange(1);
+
+        const [summaryRes, currentPL, previousPL] = await Promise.all([
+          getDashboardSummary(),
+          getProfitLoss(thisMonth.start, thisMonth.end),
+          getProfitLoss(lastMonth.start, lastMonth.end),
+        ]);
+
+        if (cancelled) return;
+
+        setSummary(summaryRes?.data || {});
+
+        const curr = currentPL?.data || {};
+        const prev = previousPL?.data || {};
+
+        const build = (id, currVal, prevVal) => {
+          const { pct, up } = pctChange(currVal, prevVal);
+          return {
+            id,
+            ...STAT_META[id],
+            value:    money(currVal),
+            rawValue: Number(currVal) || 0,
+            pct,
+            up,
+          };
+        };
+
+        setStats([
+          build("sales",  curr.effective_sales_amount, prev.effective_sales_amount),
+          build("cost",   curr.total_cost_amount,       prev.total_cost_amount),
+          build("paid",   curr.total_paid_amount,        prev.total_paid_amount),
+          build("profit", curr.profit_or_loss_amount,    prev.profit_or_loss_amount),
+        ]);
+      } catch (err) {
+        if (!cancelled) setError(err.message || "Failed to load dashboard data");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <div className="dashboard">
@@ -319,9 +244,15 @@ function DashboardContent() {
       {/* ── TOP BAR ── */}
       <TopBar userName="Nischal Baral" />
 
+      {error && (
+        <div style={{ background: "#fef2f2", color: "#b91c1c", padding: "10px 14px", borderRadius: 10, marginBottom: 12, fontSize: 13 }}>
+          Couldn't load live dashboard data: {error}
+        </div>
+      )}
+
       {/* ── SUMMARY CARD ── */}
       <div className="db-summary-card">
-        {SUMMARY.map((s, i) => (
+        {SUMMARY_META.map((s, i) => (
           <>
             {i > 0 && <div className="db-divider" key={`d${i}`} />}
             <div
@@ -334,10 +265,10 @@ function DashboardContent() {
               </div>
               <div className="db-summary-text">
                 <span className="db-summary-label">{s.label}</span>
-                <span className="db-summary-value">{s.value}</span>
-                <span className={`db-summary-pct ${s.up ? "up" : "down"}`}>
-                  {s.up ? "↑" : "↓"} {s.pct} vs last month
+                <span className="db-summary-value">
+                  {loading ? "…" : Number(summary?.[s.key] || 0).toLocaleString("en-IN")}
                 </span>
+                <span className="db-summary-pct">All time</span>
               </div>
             </div>
           </>
@@ -349,7 +280,9 @@ function DashboardContent() {
         <div className="db-overview-header">
           <div>
             <h2 className="db-overview-title">This Month Overview</h2>
-            <span className="db-profit-badge">● Profit</span>
+            <span className="db-profit-badge">
+              ● {stats?.find((s) => s.id === "profit")?.up === false ? "Loss" : "Profit"}
+            </span>
           </div>
           <button
             className="db-charts-btn"
@@ -360,29 +293,58 @@ function DashboardContent() {
         </div>
 
         <div className="db-overview-grid">
-          {STATS.map((s) => (
-            <div className="db-overview-item" key={s.id}>
-              <div className="db-ov-top">
-                <div className="db-ov-icon" style={{ background: s.iconBg, color: s.iconColor }}>
-                  {s.icon}
+          {(stats || Array(4).fill(null)).map((s, idx) => {
+            const meta  = s || Object.values(STAT_META)[idx];
+            const slices = weeklySlices(s?.rawValue ?? 0);
+            const total  = slices.reduce((a, b) => a + b, 0) || 1;
+            const WEEK_LABELS = ["Week 1 (W1)", "Week 4 (W4)", "Week 8 (W8)"];
+            return (
+              <div className="db-overview-item" key={meta.label}>
+                {/* ── card header ── */}
+                <div className="db-ov-top">
+                  <div className="db-ov-icon" style={{ background: meta.iconBg, color: meta.iconColor }}>
+                    {meta.icon}
+                  </div>
+                  <button className="db-ov-dots">⋮</button>
                 </div>
-                <button className="db-ov-dots">⋮</button>
-              </div>
-              <p className="db-ov-label">{s.label}</p>
-              <p className="db-ov-value">{s.value}</p>
-              <div className="db-ov-bottom">
+                <p className="db-ov-label">{meta.label}</p>
+                <p className="db-ov-value">{loading ? "…" : (s?.value ?? "Rs. 0")}</p>
+
+                {/* % badge */}
                 <div className="db-ov-bottom-row">
-                  <span className={`db-ov-pct ${s.up ? "up" : "down"}`}>
-                    {s.up ? "↑" : "↓"} {s.pct}
+                  <span className={`db-ov-pct ${(s?.up ?? true) ? "up" : "down"}`}>
+                    + {s?.pct ?? "0.0%"}
                   </span>
                   <span className="db-ov-vs">vs last month</span>
                 </div>
-                <div className="db-ov-spark">
-                  <Chart3D color={s.color} points={s.points} />
+
+                {/* ── donut + legend row ── */}
+                <div className="db-ov-chart-row">
+                  <DonutChart
+                    colors={meta.colors}
+                    total={s?.rawValue ?? 0}
+                    value={loading ? "…" : (s?.value ?? "Rs. 0")}
+                  />
+
+                  <div className="db-ov-legend">
+                    {WEEK_LABELS.map((label, i) => {
+                      const v = slices[i] ?? 0;
+                      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+                      return (
+                        <div className="db-ov-legend-row" key={label}>
+                          <span className="db-ov-legend-dot" style={{ background: meta.colors[i] }} />
+                          <span className="db-ov-legend-label">{label}</span>
+                          <span className="db-ov-legend-val">
+                            {loading ? "…" : `${v} (${pct}%)`}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

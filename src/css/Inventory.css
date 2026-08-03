@@ -288,3 +288,54 @@
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
 }
+
+/* ── INVENTORY HEADER + PDF BUTTON ── */
+.inventory-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding-top: 18px;
+    margin-bottom: 18px;
+}
+/* override the old standalone title margin now that it lives inside the header */
+.inventory-header .inventory-title {
+    padding-top: 0;
+    margin: 0;
+}
+
+.inv-pdf-btn {
+    position: absolute;
+    right: 0;
+    background: white;
+    border: 1.5px solid rgba(124,90,58,.2);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 16px;
+    color: #7c5a3a;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(124,90,58,.15), 0 1px 3px rgba(0,0,0,.06);
+    transition: transform .2s, box-shadow .2s;
+}
+.inv-pdf-btn:hover {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 8px 20px rgba(124,90,58,.25), 0 3px 6px rgba(0,0,0,.08);
+}
+.inv-pdf-btn--loading,
+.inv-pdf-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: 0 2px 8px rgba(124,90,58,.1) !important;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.pdf-btn-spinner {
+    animation: spin .8s linear infinite;
+}

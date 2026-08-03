@@ -52,7 +52,10 @@ function MyPlan() {
     <>
       <Sidebar />
       <div className="myplan-page with-sidebar">
-      <TopBar userName="Nischal Baral" />
+
+        {/* page content — blurs when modal is open */}
+        <div className={`more-page-content${showUpgrade ? " page-content-wrap--blurred" : ""}`}>
+          <TopBar />
 
       {/* ── HEADER ── */}
       <div className="myplan-header">
@@ -128,6 +131,8 @@ function MyPlan() {
       <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
+
+        </div>{/* end more-page-content */}
 
       {/* ── UPGRADE SHEET ── */}
       {showUpgrade && (

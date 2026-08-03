@@ -6,6 +6,7 @@ import {
   FaTruck, FaInfoCircle, FaFileContract,
   FaHeadset, FaSignOutAlt, FaUserEdit, FaPlus
 } from "react-icons/fa";
+import LogoutConfirmModal from "../components/LogoutConfirmModal";
 
 import "../css/Dashboard.css";
 import "../css/layout.css";
@@ -14,11 +15,11 @@ import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 import { MoreMenuSection, MoreMenuRow } from "../components/MoreMenuSection";
 import { useTheme } from "../context/ThemeContext";
-
-const USER = { name: "Nischal Baral", email: "nischalbaral40@gmail.com" };
+import { useAuth } from "../context/AuthContext";
 
 function getInitials(name) {
-  return name
+  return (name || "U")
+    .trim()
     .split(" ")
     .map((w) => w[0])
     .join("")
@@ -29,32 +30,37 @@ function getInitials(name) {
 function More() {
   const navigate = useNavigate();
   const { darkMode, toggleDark } = useTheme();
+  const { user, logout } = useAuth();
 
   /* settings toggles */
   const [lowStockAlerts, setLowStockAlerts] = useState(true);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      navigate("/login");
-    }
+  const handleLogoutConfirm = () => {
+    setShowLogoutModal(false);
+    logout();
+    navigate("/login");
   };
 
   return (
     <>
       <Sidebar />
       <div className="more-page with-sidebar">
-      <TopBar userName={USER.name} />
+
+        {/* page content — blurs when modal is open */}
+        <div className="more-page-content">
+          <TopBar />
 
       {/* ── PROFILE CARD ── */}
       <div className="more-profile-card">
-        <div className="more-avatar">{getInitials(USER.name)}</div>
+        <div className="more-avatar">{getInitials(user?.full_name)}</div>
         <div className="more-profile-info">
-          <p className="more-profile-name">{USER.name}</p>
-          <p className="more-profile-email">{USER.email}</p>
+          <p className="more-profile-name">{user?.full_name || "—"}</p>
+          <p className="more-profile-email">{user?.email || "—"}</p>
           <button
             className="more-edit-btn"
-            onClick={() => alert("Edit Profile coming soon")}
+            onClick={() => navigate("/edit-profile")}
           >
             <FaUserEdit /> Edit Profile
           </button>
@@ -185,7 +191,7 @@ function More() {
       </MoreMenuSection>
 
       {/* ── LOGOUT ── */}
-      <div className="more-logout-row" onClick={handleLogout}>
+      <div className="more-logout-row" onClick={() => setShowLogoutModal(true)}>
         <div className="more-logout-icon"><FaSignOutAlt /></div>
         <p className="more-logout-text">Log Out</p>
       </div>
@@ -195,6 +201,14 @@ function More() {
       <button className="fab" onClick={() => navigate("/products")} title="Add new item">
         <FaPlus />
       </button>
+
+        </div>{/* end more-page-content */}
+
+        <LogoutConfirmModal
+          open={showLogoutModal}
+          onCancel={() => setShowLogoutModal(false)}
+          onConfirm={handleLogoutConfirm}
+        />
 
     </div>
     </>

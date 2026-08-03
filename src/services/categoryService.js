@@ -1,5 +1,20 @@
 import { apiFetch } from "./api";
 
-export const getCategories = () => apiFetch("/categories");
-export const addCategory = (data) => apiFetch("/categories", { method: "POST", body: JSON.stringify(data) });
-export const deleteCategory = (id) => apiFetch(`/categories/${id}`, { method: "DELETE" });
+/* ─── HARDWARE CATEGORIES ────────────────────────────────── */
+
+export const getCategories = () => apiFetch("/hardware/categories");
+
+export const addCategory = (category_name) =>
+  apiFetch("/hardware/categories", {
+    method: "POST",
+    body: JSON.stringify({ category_name }),
+  });
+
+export const updateCategory = (category_id, category_name) =>
+  apiFetch(`/hardware/categories/${category_id}`, {
+    method: "PUT",
+    body: JSON.stringify({ category_name }),
+  });
+
+export const deleteCategory = (category_id) =>
+  apiFetch(`/hardware/categories/${category_id}`, { method: "DELETE" });

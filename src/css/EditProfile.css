@@ -1,0 +1,313 @@
+/* ─── EDIT PROFILE PAGE ─────────────────────────────── */
+
+.ep-page {
+    background: linear-gradient(135deg, #f5f0e8 0%, #ede5d8 50%, #f0e8dc 100%);
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+    padding-bottom: 60px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.ep-page::-webkit-scrollbar { display: none; }
+
+/* ── HEADER ── */
+.ep-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px 12px;
+    position: relative;
+}
+.ep-back-btn {
+    position: absolute;
+    left: 20px;
+    background: white;
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #7c5a3a;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(124,90,58,.15), 0 1px 3px rgba(0,0,0,.07);
+    transition: transform .2s, box-shadow .2s;
+}
+.ep-back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(124,90,58,.25);
+}
+.ep-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -.3px;
+}
+
+/* ── AVATAR ROW ── */
+.ep-avatar-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px 20px;
+}
+.ep-avatar {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c5a3a, #8b6846);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    box-shadow:
+        0 0 0 4px white,
+        0 0 0 5px rgba(124,90,58,.25),
+        0 8px 20px rgba(124,90,58,.35);
+    position: relative;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+}
+.ep-avatar:hover {
+    transform: scale(1.04);
+    box-shadow:
+        0 0 0 4px white,
+        0 0 0 5px rgba(124,90,58,.3),
+        0 12px 28px rgba(124,90,58,.45);
+}
+.ep-avatar-edit-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c5a3a, #8b6846);
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: white;
+}
+.ep-avatar-hint {
+    font-size: 12px;
+    color: #8b7355;
+    font-weight: 500;
+}
+
+/* ── FORM CARD ── */
+.ep-card {
+    background: white;
+    border-radius: 20px;
+    margin: 0 16px 16px;
+    overflow: hidden;
+    border: 1px solid rgba(210,190,165,.3);
+    box-shadow: 0 4px 16px rgba(124,90,58,.08), 0 2px 6px rgba(0,0,0,.04);
+}
+
+/* ── FIELD with floating label ── */
+.ep-field {
+    position: relative;
+    border-bottom: 1px solid rgba(210,190,165,.35);
+}
+.ep-field:last-child { border-bottom: none; }
+
+.ep-float-label {
+    position: absolute;
+    top: 12px;
+    left: 58px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #8b6846;
+    letter-spacing: .3px;
+    pointer-events: none;
+    transition: color .2s;
+}
+
+.ep-field-inner {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+.ep-field-icon {
+    width: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #c4a882;
+    flex-shrink: 0;
+    padding-top: 8px;
+    align-self: center;
+}
+.ep-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: #0f172a;
+    background: transparent;
+    padding: 28px 16px 12px 0;
+    font-family: 'Inter', sans-serif;
+    transition: color .2s;
+}
+.ep-input::placeholder { color: #b0a090; font-weight: 400; }
+
+.ep-field:focus-within .ep-float-label { color: #7c5a3a; }
+.ep-field:focus-within .ep-field-icon  { color: #7c5a3a; }
+
+/* eye toggle (password fields) */
+.ep-eye-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #c4a882;
+    font-size: 16px;
+    padding: 0 16px 0 4px;
+    display: flex;
+    align-items: center;
+    transition: color .2s;
+    flex-shrink: 0;
+}
+.ep-eye-btn:hover { color: #7c5a3a; }
+
+/* ── SAVE CHANGES BUTTON ── */
+.ep-save-btn {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #7c5a3a, #8b6846);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .4px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 6px 18px rgba(124,90,58,.4);
+    transition: transform .2s, box-shadow .2s;
+    font-family: 'Inter', sans-serif;
+    margin: 0 16px;
+    width: calc(100% - 32px);
+}
+.ep-save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.2) inset,
+        0 10px 24px rgba(124,90,58,.5);
+}
+.ep-save-btn:active { transform: translateY(0); }
+.ep-save-btn--done {
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    box-shadow: 0 4px 14px rgba(22,163,74,.4);
+    pointer-events: none;
+}
+
+/* ── TOGGLE PASSWORD FORM BUTTON ── */
+.ep-toggle-pwd-btn {
+    width: calc(100% - 32px);
+    margin: 0 16px;
+    padding: 15px;
+    border: 1.5px solid rgba(124,90,58,.35);
+    border-radius: 50px;
+    background: white;
+    color: #7c5a3a;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .3px;
+    font-family: 'Inter', sans-serif;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+.ep-toggle-pwd-btn:hover {
+    background: #fdf8f3;
+    border-color: #7c5a3a;
+    transform: translateY(-1px);
+}
+
+/* ── SPACER ── */
+.ep-spacer { height: 16px; }
+
+/* ── SECTION LABEL ── */
+.ep-section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #8b6846;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    padding: 0 20px;
+    margin: 4px 0 8px;
+}
+
+/* ── UPDATE PASSWORD BUTTON ── */
+.ep-update-pwd-btn {
+    width: calc(100% - 32px);
+    margin: 0 16px;
+    padding: 17px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #5a3d2a, #7c5a3a);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .4px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.15) inset,
+        0 6px 18px rgba(90,61,42,.4);
+    transition: transform .2s, box-shadow .2s;
+    font-family: 'Inter', sans-serif;
+}
+.ep-update-pwd-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.15) inset,
+        0 10px 24px rgba(90,61,42,.5);
+}
+.ep-update-pwd-btn:active { transform: translateY(0); }
+.ep-update-pwd-btn--done {
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    box-shadow: 0 4px 14px rgba(22,163,74,.4);
+    pointer-events: none;
+}
+
+/* ── ERROR TEXT ── */
+.ep-error {
+    font-size: 12px;
+    color: #ef4444;
+    font-weight: 500;
+    padding: 4px 20px 8px 58px;
+    display: block;
+}
+
+/* ── DARK MODE ── */
+html.dark .ep-page       { background: linear-gradient(160deg, #1a1208 0%, #201608 100%); }
+html.dark .ep-back-btn   { background: #2d1f0e; color: #c4a882; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+html.dark .ep-title      { color: #f5ede0; }
+html.dark .ep-avatar-hint { color: #6b5540; }
+html.dark .ep-card        { background: #261a0a; border-color: rgba(90,61,42,.4); }
+html.dark .ep-field       { border-bottom-color: rgba(90,61,42,.3); }
+html.dark .ep-float-label { color: #8b6846; }
+html.dark .ep-field:focus-within .ep-float-label { color: #c4a882; }
+html.dark .ep-field:focus-within .ep-field-icon  { color: #c4a882; }
+html.dark .ep-field-icon  { color: #6b5540; }
+html.dark .ep-input       { color: #f5ede0; }
+html.dark .ep-input::placeholder { color: #6b5540; }
+html.dark .ep-eye-btn     { color: #6b5540; }
+html.dark .ep-eye-btn:hover { color: #c4a882; }
+html.dark .ep-section-label { color: #8b7355; }
+html.dark .ep-toggle-pwd-btn {
+    background: #261a0a;
+    border-color: rgba(124,90,58,.4);
+    color: #c4a882;
+}
+html.dark .ep-toggle-pwd-btn:hover { background: #2d1f0e; border-color: #8b6846; }

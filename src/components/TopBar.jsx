@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBell } from "react-icons/fa";
+import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationContext";
 
 /* Returns { text, emoji } based on current hour */
 function getGreeting() {
@@ -11,14 +13,16 @@ function getGreeting() {
   return                               { text: "Good Night",     emoji: "🌙" };
 }
 
-function TopBar({ userName = "User", onBellClick }) {
+function TopBar({ userName, onBellClick }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { unreadCount } = useNotifications();
 
-  /* Update greeting if the hour changes while the app is open */
+  const displayName = user?.full_name || userName || "User";
+
   const [greeting, setGreeting] = useState(getGreeting);
 
   useEffect(() => {
-    /* check every minute */
     const id = setInterval(() => setGreeting(getGreeting()), 60_000);
     return () => clearInterval(id);
   }, []);
@@ -29,15 +33,20 @@ function TopBar({ userName = "User", onBellClick }) {
         <p className="greeting">
           {greeting.text}, {greeting.emoji}
         </p>
-        <h1 className="db-username">{userName}</h1>
+        <h1 className="db-username">{displayName}</h1>
       </div>
 
       <button
         className="db-bell-btn"
         onClick={onBellClick || (() => navigate("/notifications"))}
-        aria-label="Notifications"
+        aria-label={`Notifications${unreadCount > 0 ? ` — ${unreadCount} unread` : ""}`}
       >
         <FaBell />
+        {unreadCount > 0 && (
+          <span className="db-bell-badge" aria-hidden="true">
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
       </button>
     </div>
   );

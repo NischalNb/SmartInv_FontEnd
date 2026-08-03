@@ -72,6 +72,11 @@
     transition: opacity .2s;
 }
 .notif-mark-all:hover { opacity: .75; }
+.notif-mark-all:disabled {
+    color: #c9bdae;
+    cursor: default;
+    opacity: 1;
+}
 
 /* ── EMPTY STATE ── */
 .notif-empty {
@@ -127,3 +132,15 @@
     font-size: 11px;
     color: #a09080;
 }
+.notif-delete {
+    background: none;
+    border: none;
+    color: #c9bdae;
+    font-size: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 4px;
+    margin-top: 2px;
+    transition: color .2s;
+}
+.notif-delete:hover { color: #b91c1c; }

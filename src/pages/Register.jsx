@@ -1,7 +1,14 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../css/global.css";
 import logo from "../assets/Login_assets/logo.png";
+import { useAuth } from "../context/AuthContext";
+import { setSession } from "../services/api";
+import {
+  registerAccount,
+  resendRegistrationOtp,
+  verifyRegistrationOtp,
+} from "../services/authService";
 
 function Register() {
   const [formData, setFormData] = useState({
@@ -10,14 +17,82 @@ function Register() {
   });
   const [showTerms, setShowTerms] = useState(false);
 
+  // ─ Registration flow state ─
+  const [step, setStep]         = useState("form"); // "form" -> "otp"
+  const [otp, setOtp]           = useState("");
+  const [error, setError]       = useState("");
+  const [loading, setLoading]   = useState(false);
+  const [resendMsg, setResendMsg] = useState("");
+
+  const navigate = useNavigate();
+  const { login: setAuthUser } = useAuth();
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData({ ...formData, [name]: type === "checkbox" ? checked : value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(formData);
+    setError("");
+
+    if (!formData.fullName || !formData.phone || !formData.email ||
+        !formData.businessType || !formData.password || !formData.confirmPassword) {
+      setError("Please fill in all fields.");
+      return;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError("Password and confirm password do not match.");
+      return;
+    }
+    if (!formData.agree) {
+      setError("Please accept the Terms & Privacy Policy to continue.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await registerAccount({
+        full_name: formData.fullName,
+        phone: formData.phone,
+        email: formData.email,
+        password: formData.password,
+        confirm_password: formData.confirmPassword,
+        package_key: formData.businessType,
+      });
+      setStep("otp");
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const data = await verifyRegistrationOtp({ email: formData.email, otp });
+      setSession({ token: data.token, owner: data.owner });
+      setAuthUser(data.owner);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Invalid OTP.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setError("");
+    setResendMsg("");
+    try {
+      await resendRegistrationOtp(formData.email);
+      setResendMsg("A new OTP has been sent to your email.");
+    } catch (err) {
+      setError(err.message || "Could not resend OTP.");
+    }
   };
 
   return (
@@ -77,6 +152,57 @@ function Register() {
 
       {/* ─── RIGHT PANEL ────────────────────────────── */}
       <div className="right-panel">
+        {step === "otp" ? (
+          <form className="reg-card" onSubmit={handleVerifyOtp} noValidate>
+            <div className="reg-header">
+              <div className="reg-avatar">📩</div>
+              <h2 className="reg-title">Verify Your Email</h2>
+              <p className="reg-subtitle">
+                We sent a 6-digit OTP to <strong>{formData.email}</strong>
+              </p>
+            </div>
+
+            <div className="lc-field lc-field--otp" style={{ marginTop: "20px" }}>
+              <input
+                className="lc-input"
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                placeholder="Enter OTP"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                required
+                autoFocus
+              />
+            </div>
+
+            {resendMsg && (
+              <p style={{ color: "#16a34a", fontSize: "13px", margin: "12px 0 0" }}>{resendMsg}</p>
+            )}
+            {error && (
+              <p style={{ color: "#e11d48", fontSize: "13px", margin: "12px 0 0" }}>{error}</p>
+            )}
+
+            <button type="submit" className="lc-submit" style={{ marginTop: "20px" }} disabled={loading}>
+              {loading ? "Verifying..." : "Verify & Create Account"}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </button>
+
+            <p className="lc-signup">
+              Didn't get the code?{" "}
+              <button type="button" className="lc-forgot-btn" onClick={handleResendOtp}>
+                Resend OTP
+              </button>
+            </p>
+            <p className="lc-signup">
+              <button type="button" className="lc-forgot-btn" onClick={() => setStep("form")}>
+                ← Back to form
+              </button>
+            </p>
+          </form>
+        ) : (
         <form className="reg-card" onSubmit={handleSubmit} noValidate>
 
           {/* header */}
@@ -197,9 +323,14 @@ function Register() {
             </button>
           </div>
 
+          {/* error message */}
+          {error && (
+            <p style={{ color: "#e11d48", fontSize: "13px", margin: "8px 0 0" }}>{error}</p>
+          )}
+
           {/* submit */}
-          <button type="submit" className="lc-submit" style={{ marginTop: "4px" }}>
-            Create Account
+          <button type="submit" className="lc-submit" style={{ marginTop: "4px" }} disabled={loading}>
+            {loading ? "Creating account..." : "Create Account"}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
@@ -212,6 +343,7 @@ function Register() {
           </p>
 
         </form>
+        )}
       </div>
 
       {/* ─── TERMS MODAL ─────────────────────────────── */}

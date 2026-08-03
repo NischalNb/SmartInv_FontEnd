@@ -1,13 +1,15 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaSearch, FaCheckCircle, FaTimes, FaCreditCard } from "react-icons/fa";
 import "../css/Credit.css";
 import "../css/Sidebar.css";
 import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
+import { getCredits } from "../services/hardwareService";
 
 /* ── helpers ── */
 function initials(name) {
+  if (!name) return "?";
   return name
     .split(" ")
     .map((w) => w[0])
@@ -16,65 +18,61 @@ function initials(name) {
     .slice(0, 2);
 }
 
-/* ── sample data — replace with real API data ── */
-const SAMPLE_CREDITS = [
-  {
-    id: 1,
-    customer: "Ram Sharma",
-    phone: "9841000001",
-    sales: 3,
-    totalDue: 4500,
-    paid: 1500,
-    type: "partial",   // "partial" | "full"
-  },
-  {
-    id: 2,
-    customer: "Sita Thapa",
-    phone: "9841000002",
-    sales: 1,
-    totalDue: 2200,
-    paid: 0,
-    type: "full",
-  },
-  {
-    id: 3,
-    customer: "Hari Bista",
-    phone: "9841000003",
-    sales: 2,
-    totalDue: 800,
-    paid: 400,
-    type: "partial",
-  },
-];
-
 function Credit() {
   const navigate = useNavigate();
 
-  const [credits]       = useState(SAMPLE_CREDITS);
-  const [search, setSearch] = useState("");
+  const [credits, setCredits]   = useState([]);   // raw stock-outs from API
+  const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState("");
+  const [search, setSearch]     = useState("");
   const [selected, setSelected] = useState(null);   // item being collected
   const [collectAmt, setCollectAmt] = useState("");
-  const [collected, setCollected]   = useState({});  // id → totalPaid
+  const [collected, setCollected]   = useState({});  // stockout_id → extra paid locally
 
-  /* total pending across all customers */
-  const totalDue = credits.reduce((sum, c) => {
-    const alreadyPaid = collected[c.id] ?? c.paid;
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
+    getCredits()
+      .then((res) => setCredits(res?.data || []))
+      .catch((err) => setError(err.message || "Failed to load credit data"))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  /* map backend stock-outs into the shape the UI uses */
+  const items = useMemo(
+    () =>
+      credits.map((c) => ({
+        id: c.stockout_id,
+        customer: c.customer_name || "Unknown Customer",
+        phone: c.customer_phn_number || "—",
+        totalDue: Number(c.effective_total || 0),
+        paid: Number(c.total_paid_amount || 0),
+        status: c.payment_status,
+      })),
+    [credits]
+  );
+
+  /* total pending across all customers (accounts for local collections) */
+  const totalDue = items.reduce((sum, c) => {
+    const alreadyPaid = c.paid + (collected[c.id] ?? 0);
     return sum + Math.max(0, c.totalDue - alreadyPaid);
   }, 0);
 
-  const totalSales = credits.length;
+  const totalSales = items.length;
 
   /* filtered list */
   const filtered = useMemo(() =>
-    credits.filter((c) =>
+    items.filter((c) =>
       c.customer.toLowerCase().includes(search.toLowerCase())
     ),
-    [credits, search]
+    [items, search]
   );
 
-  /* only show customers who still have something due */
+  /* only show entries who still have something due */
   const pending = filtered.filter((c) => {
-    const paid = collected[c.id] ?? c.paid;
+    const paid = c.paid + (collected[c.id] ?? 0);
     return paid < c.totalDue;
   });
 
@@ -84,15 +82,16 @@ function Credit() {
     setCollectAmt("");
   };
 
-  /* submit collection */
+  /* submit collection — locally reflected only (no payment-collection API yet) */
   const handleCollect = () => {
     if (!selected) return;
     const amt = parseFloat(collectAmt);
     if (!amt || amt <= 0) return;
 
-    const prevPaid = collected[selected.id] ?? selected.paid;
-    const newPaid  = Math.min(prevPaid + amt, selected.totalDue);
-    setCollected((prev) => ({ ...prev, [selected.id]: newPaid }));
+    setCollected((prev) => ({
+      ...prev,
+      [selected.id]: Math.min((prev[selected.id] ?? 0) + amt, selected.totalDue - selected.paid),
+    }));
     setSelected(null);
   };
 
@@ -100,7 +99,10 @@ function Credit() {
     <>
       <Sidebar />
       <div className="credit-page with-sidebar">
-        <TopBar userName="Nischal Baral" />
+
+        {/* page content — blurs when modal is open */}
+        <div className={`page-content-wrap${selected ? " page-content-wrap--blurred" : ""}`}>
+          <TopBar />
 
         {/* ── HEADER ── */}
         <div className="credit-header">
@@ -148,8 +150,20 @@ function Credit() {
           )}
         </div>
 
-        {/* ── CREDIT LIST / EMPTY STATE ── */}
-        {pending.length === 0 ? (
+        {/* ── LOADING / ERROR / LIST / EMPTY STATE ── */}
+        {loading ? (
+          <div className="credit-empty-card">
+            <p className="credit-empty-title">Loading credits…</p>
+          </div>
+        ) : error ? (
+          <div className="credit-empty-card">
+            <p className="credit-empty-title">Couldn't load credits</p>
+            <p className="credit-empty-sub">{error}</p>
+            <button className="credit-modal-collect-btn" style={{ marginTop: 12 }} onClick={load}>
+              Retry
+            </button>
+          </div>
+        ) : pending.length === 0 ? (
           <div className="credit-empty-card">
             <FaCheckCircle className="credit-empty-icon" />
             <p className="credit-empty-title">No pending or partial credits</p>
@@ -158,7 +172,7 @@ function Credit() {
         ) : (
           <div className="credit-list">
             {pending.map((item) => {
-              const paidSoFar = collected[item.id] ?? item.paid;
+              const paidSoFar = item.paid + (collected[item.id] ?? 0);
               const remaining = item.totalDue - paidSoFar;
               return (
                 <div
@@ -169,9 +183,7 @@ function Credit() {
                   <div className="credit-item-avatar">{initials(item.customer)}</div>
                   <div className="credit-item-info">
                     <p className="credit-item-name">{item.customer}</p>
-                    <p className="credit-item-meta">
-                      {item.sales} sale{item.sales !== 1 ? "s" : ""} &bull; {item.phone}
-                    </p>
+                    <p className="credit-item-meta">{item.phone}</p>
                   </div>
                   <div className="credit-item-amount">
                     <span className="credit-item-due">Rs. {remaining.toLocaleString()}</span>
@@ -184,6 +196,8 @@ function Credit() {
             })}
           </div>
         )}
+
+        </div>{/* end page-content-wrap */}
 
         {/* ── COLLECT MODAL ── */}
         {selected && (
@@ -207,7 +221,7 @@ function Credit() {
                 <strong>
                   Rs.{" "}
                   {(
-                    selected.totalDue - (collected[selected.id] ?? selected.paid)
+                    selected.totalDue - (selected.paid + (collected[selected.id] ?? 0))
                   ).toLocaleString()}
                 </strong>
               </p>

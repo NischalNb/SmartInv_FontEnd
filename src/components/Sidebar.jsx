@@ -12,16 +12,7 @@ const NAV_ITEMS = [
 
 const MAIN_PATHS = ["/dashboard", "/inventory", "/reports", "/more"];
 
-/**
- * Left sidebar navigation.
- *
- * Props (both optional):
- *   active   – string id of the currently active section (used by MainApp)
- *   onSelect – callback(item) when a nav item is clicked  (used by MainApp)
- *
- * When neither prop is provided (standalone pages) the component reads
- * the current URL via useLocation to decide the active item.
- */
+
 function Sidebar({ active, onSelect }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,10 +20,10 @@ function Sidebar({ active, onSelect }) {
   const isActive = (item) => {
     if (active) return active === item.id;
     const path = location.pathname;
-    // exact match for main paths
+    
     if (MAIN_PATHS.includes(path)) return path === item.path;
     // sub-pages under "more"
-    const MORE_PATHS = ["/my-plan", "/about", "/terms", "/notifications"];
+    const MORE_PATHS = ["/my-plan", "/about", "/terms", "/notifications", "/edit-profile"];
     if (MORE_PATHS.includes(path)) return item.path === "/more";
     // sub-pages under "reports"
     const REPORT_PATHS = ["/profit-loss"];

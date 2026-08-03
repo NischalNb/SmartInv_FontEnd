@@ -1,4 +1,9 @@
 import { apiFetch } from "./api";
 
-export const getStockIn = () => apiFetch("/stock-in");
-export const addStockIn = (data) => apiFetch("/stock-in", { method: "POST", body: JSON.stringify(data) });
+/* ─── HARDWARE STOCK IN ──────────────────────────────────── */
+
+export const addStockIn = ({ product_id, supplier_id, cp, sp, qty, notes }) =>
+  apiFetch("/hardware/stock-in", {
+    method: "POST",
+    body: JSON.stringify({ product_id, supplier_id, cp, sp, qty, notes }),
+  });

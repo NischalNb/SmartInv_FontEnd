@@ -1,15 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FaAddressCard, FaCalendarAlt, FaTimes,
   FaPhone, FaEnvelope, FaMapMarkerAlt,
   FaEdit, FaCheck, FaTruck
 } from "react-icons/fa";
 import { useActivity } from "../context/ActivityContext";
+import { getSuppliers, addSupplier, updateSupplier, deleteSupplier } from "../services/supplierService";
 
 function SupplierTable() {
   const { addActivity } = useActivity();
-  const [suppliers,      setSuppliers]      = useState([]);
-  const [showDatePicker, setShowDatePicker] = useState(false);
+
+  const [suppliers, setSuppliers] = useState([]);
+  const [loading, setLoading]     = useState(true);
+  const [error, setError]         = useState("");
+  const [saving, setSaving]       = useState(false);
+
   const [editingId,      setEditingId]      = useState(null);
   const [editForm,       setEditForm]       = useState({});
 
@@ -18,56 +23,92 @@ function SupplierTable() {
     phone: "",
     email: "",
     address: "",
-    joinedDate: new Date().toISOString().split("T")[0],
   });
+
+  useEffect(() => {
+    getSuppliers()
+      .then((res) => setSuppliers(res?.data || []))
+      .catch((err) => setError(err.message || "Failed to load suppliers"))
+      .finally(() => setLoading(false));
+  }, []);
 
   /* ── FORM HANDLERS ── */
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
-    const newSupplier = { ...form, id: Date.now() };
-    setSuppliers([newSupplier, ...suppliers]);
-    addActivity({
-      type:   "supplier",
-      icon:   "🚚",
-      label:  "Supplier added",
-      detail: form.name.trim(),
-    });
-    setForm({
-      name: "", phone: "", email: "", address: "",
-      joinedDate: new Date().toISOString().split("T")[0],
-    });
-    setShowDatePicker(false);
+    setError("");
+    if (!form.name.trim() || !form.phone.trim()) {
+      setError("Supplier name and phone are required.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await addSupplier({
+        supplier_name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim() || undefined,
+        address: form.address.trim() || undefined,
+      });
+      const created = res?.data;
+      setSuppliers((prev) => [created, ...prev]);
+      addActivity({
+        type:   "supplier",
+        icon:   "🚚",
+        label:  "Supplier added",
+        detail: created.supplier_name,
+      });
+      setForm({ name: "", phone: "", email: "", address: "" });
+    } catch (err) {
+      setError(err.message || "Failed to add supplier");
+    } finally {
+      setSaving(false);
+    }
   };
 
   /* ── DELETE ── */
-  const handleDelete = (id) => {
-    const target = suppliers.find((s) => s.id === id);
-    setSuppliers(suppliers.filter((s) => s.id !== id));
-    if (target) {
-      addActivity({
-        type:   "supplier",
-        icon:   "🗑️",
-        label:  "Supplier removed",
-        detail: target.name,
-      });
+  const handleDelete = async (supplier_id) => {
+    const target = suppliers.find((s) => s.supplier_id === supplier_id);
+    try {
+      await deleteSupplier(supplier_id);
+      setSuppliers((prev) => prev.filter((s) => s.supplier_id !== supplier_id));
+      if (target) {
+        addActivity({
+          type:   "supplier",
+          icon:   "🗑️",
+          label:  "Supplier removed",
+          detail: target.supplier_name,
+        });
+      }
+    } catch (err) {
+      setError(err.message || "Cannot delete supplier — it may still be linked to stock records.");
     }
   };
 
   /* ── EDIT ── */
   const startEdit = (s) => {
-    setEditingId(s.id);
-    setEditForm({ ...s });
+    setEditingId(s.supplier_id);
+    setEditForm({
+      supplier_name: s.supplier_name,
+      phone: s.phone || "",
+      email: s.email || "",
+      address: s.address || "",
+    });
   };
 
-  const saveEdit = (id) => {
-    if (!editForm.name.trim()) return;
-    setSuppliers(suppliers.map((s) => s.id === id ? { ...editForm } : s));
-    setEditingId(null);
+  const saveEdit = async (supplier_id) => {
+    if (!editForm.supplier_name.trim()) return;
+    try {
+      const res = await updateSupplier(supplier_id, editForm);
+      const updated = res?.data;
+      setSuppliers((prev) => prev.map((s) => (s.supplier_id === supplier_id ? updated : s)));
+      setEditingId(null);
+    } catch (err) {
+      setError(err.message || "Failed to update supplier");
+    }
   };
 
   const handleEditChange = (e) => {
@@ -78,6 +119,10 @@ function SupplierTable() {
     <>
       {/* ── ADD FORM ── */}
       <form className="supplier-form-card" onSubmit={handleSave}>
+
+        {error && (
+          <p style={{ color: "#ef4444", fontSize: 13, margin: "0 0 8px" }}>{error}</p>
+        )}
 
         <div className="supplier-input-group">
           <input
@@ -124,34 +169,8 @@ function SupplierTable() {
           />
         </div>
 
-        <div
-          className="supplier-date-row"
-          onClick={() => setShowDatePicker(!showDatePicker)}
-        >
-          <span className="supplier-date-label">Joined Date</span>
-          <div className="supplier-date-value">
-            <span>{form.joinedDate}</span>
-            <FaCalendarAlt />
-          </div>
-        </div>
-
-        {showDatePicker && (
-          <div className="supplier-input-group">
-            <input
-              type="date"
-              className="supplier-input"
-              value={form.joinedDate}
-              onChange={(e) => {
-                setForm({ ...form, joinedDate: e.target.value });
-                setShowDatePicker(false);
-              }}
-              autoFocus
-            />
-          </div>
-        )}
-
-        <button type="submit" className="supplier-save-btn">
-          Save Supplier
+        <button type="submit" className="supplier-save-btn" disabled={saving}>
+          {saving ? "Saving…" : "Save Supplier"}
         </button>
 
       </form>
@@ -166,18 +185,20 @@ function SupplierTable() {
           </span>
         </div>
 
-        {suppliers.length === 0 ? (
+        {loading ? (
+          <p className="supplier-empty">Loading suppliers…</p>
+        ) : suppliers.length === 0 ? (
           <p className="supplier-empty">No suppliers added yet.</p>
         ) : (
           <div className="supplier-list">
             {suppliers.map((s) => {
-              const isEditing = editingId === s.id;
+              const isEditing = editingId === s.supplier_id;
               return (
-                <div className="supplier-card" key={s.id}>
+                <div className="supplier-card" key={s.supplier_id}>
 
                   {/* AVATAR */}
                   <div className="supplier-avatar">
-                    {s.name.charAt(0).toUpperCase()}
+                    {s.supplier_name.charAt(0).toUpperCase()}
                   </div>
 
                   {/* INFO / EDIT FORM */}
@@ -187,8 +208,8 @@ function SupplierTable() {
                         <input
                           className="supplier-input"
                           style={{ marginBottom: "6px", padding: "8px 12px" }}
-                          name="name"
-                          value={editForm.name}
+                          name="supplier_name"
+                          value={editForm.supplier_name}
                           onChange={handleEditChange}
                           placeholder="Name"
                         />
@@ -210,24 +231,16 @@ function SupplierTable() {
                         />
                         <input
                           className="supplier-input"
-                          style={{ marginBottom: "6px", padding: "8px 12px" }}
+                          style={{ padding: "8px 12px" }}
                           name="address"
                           value={editForm.address}
                           onChange={handleEditChange}
                           placeholder="Address"
                         />
-                        <input
-                          className="supplier-input"
-                          style={{ padding: "8px 12px" }}
-                          type="date"
-                          name="joinedDate"
-                          value={editForm.joinedDate}
-                          onChange={handleEditChange}
-                        />
                       </>
                     ) : (
                       <>
-                        <p className="supplier-info-name">{s.name}</p>
+                        <p className="supplier-info-name">{s.supplier_name}</p>
                         {s.phone && (
                           <div className="supplier-detail-row">
                             <FaPhone /><span>{s.phone}</span>
@@ -243,10 +256,12 @@ function SupplierTable() {
                             <FaMapMarkerAlt /><span>{s.address}</span>
                           </div>
                         )}
-                        <div className="supplier-date-badge">
-                          <FaCalendarAlt />
-                          Joined: {s.joinedDate}
-                        </div>
+                        {s.created_at && (
+                          <div className="supplier-date-badge">
+                            <FaCalendarAlt />
+                            Joined: {new Date(s.created_at).toLocaleDateString()}
+                          </div>
+                        )}
                       </>
                     )}
                   </div>
@@ -258,7 +273,7 @@ function SupplierTable() {
                         className="supplier-delete"
                         style={{ color: "#16a34a" }}
                         type="button"
-                        onClick={() => saveEdit(s.id)}
+                        onClick={() => saveEdit(s.supplier_id)}
                         title="Save changes"
                       >
                         <FaCheck />
@@ -277,7 +292,7 @@ function SupplierTable() {
                     <button
                       className="supplier-delete"
                       type="button"
-                      onClick={() => handleDelete(s.id)}
+                      onClick={() => handleDelete(s.supplier_id)}
                       title="Remove supplier"
                     >
                       <FaTimes />

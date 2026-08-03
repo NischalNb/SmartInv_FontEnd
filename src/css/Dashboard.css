@@ -147,30 +147,26 @@
 .db-overview-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 12px;
 }
 .db-overview-item {
     background: #ffffff;
     border-radius: 18px;
     padding: 16px 14px 14px;
     border: 1px solid rgba(0,0,0,.06);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 2px 8px rgba(0,0,0,.05);
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 2px 8px rgba(0,0,0,.05);
     transition: transform .22s cubic-bezier(.34,1.2,.64,1), box-shadow .22s;
     cursor: default;
 }
 .db-overview-item:hover {
     transform: translateY(-4px);
-    box-shadow:
-        0 1px 0 rgba(255,255,255,.9) inset,
-        0 10px 24px rgba(37,99,235,.14);
+    box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 10px 24px rgba(0,0,0,.1);
 }
 .db-ov-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 .db-ov-icon {
     width: 36px;
@@ -192,29 +188,25 @@
     padding: 0;
 }
 .db-ov-label {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 700;
-    color: #7c5a3a;
+    color: #94a3b8;
     text-transform: uppercase;
-    letter-spacing: .6px;
+    letter-spacing: .7px;
     margin: 0 0 2px;
 }
 .db-ov-value {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: #0f172a;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     letter-spacing: -.2px;
-}
-.db-ov-bottom {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
 }
 .db-ov-bottom-row {
     display: flex;
     align-items: center;
     gap: 5px;
+    margin-bottom: 12px;
 }
 .db-ov-pct {
     font-size: 0.68rem;
@@ -222,17 +214,52 @@
     border-radius: 20px;
     padding: 2px 7px;
 }
-.db-ov-pct.up   { background: rgba(34,197,94,.15);  color: #16a34a; }
-.db-ov-pct.down { background: rgba(239,68,68,.12);   color: #dc2626; }
+.db-ov-pct.up   { background: rgba(34,197,94,.12); color: #16a34a; }
+.db-ov-pct.down { background: rgba(239,68,68,.10); color: #dc2626; }
 .db-ov-vs {
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     color: #94a3b8;
-    flex: 1;
 }
-.db-ov-spark {
-    width: 100%;
-    line-height: 0;
-    margin-top: 4px;
+
+/* ── DONUT + LEGEND ROW ── */
+.db-ov-chart-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.db-ov-chart-row svg {
+    flex-shrink: 0;
+}
+.db-ov-legend {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+.db-ov-legend-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.db-ov-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.db-ov-legend-label {
+    font-size: 0.68rem;
+    color: #374151;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.db-ov-legend-val {
+    font-size: 0.68rem;
+    color: #64748b;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 /* ── SECTION TITLE ── */
@@ -928,13 +955,11 @@
         box-shadow .28s ease;
 }
 
-/* Make the spark area taller to fit the 3D bars */
+/* Make the spark area taller to fit the line chart */
 .db-ov-spark {
-    margin-left: auto;
-    flex-shrink: 0;
+    width: 100%;
     line-height: 0;
-    /* give room for the isometric top/side faces that overflow upward */
-    padding-top: 6px;
+    margin-top: 6px;
     overflow: visible;
 }
 

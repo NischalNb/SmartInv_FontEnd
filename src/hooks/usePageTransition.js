@@ -2,12 +2,12 @@ import { useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 /**
- * Plays the .page-exit animation on the wrap element,
- * then navigates to the target path.
+ * Plays a fast exit animation on the wrap element then navigates.
+ * The destination page gets the pageFadeUp enter via .with-sidebar.
  *
  * Usage:
  *   const { wrapRef, navigateWithTransition } = usePageTransition();
- *   <div className="page-transition-wrap" ref={wrapRef}>...</div>
+ *   <div ref={wrapRef}>...</div>
  *   <button onClick={() => navigateWithTransition("/dashboard")} />
  */
 export function usePageTransition() {
@@ -17,28 +17,25 @@ export function usePageTransition() {
   const navigateWithTransition = useCallback(
     (to, options) => {
       const el = wrapRef.current;
-      if (!el) {
-        navigate(to, options);
-        return;
-      }
+      if (!el) { navigate(to, options); return; }
 
-      /* Trigger exit animation */
-      el.classList.add("page-exit");
+      // Apply exit animation
+      el.style.animation = "pageSlideOut 0.22s cubic-bezier(0.4,0,1,1) both";
+      el.style.pointerEvents = "none";
 
-      /* Wait for the animation to finish, then navigate.
-         Exit duration is 0.28 s — add a small buffer. */
+      const go = () => navigate(to, options);
+
       const onEnd = () => {
         el.removeEventListener("animationend", onEnd);
-        navigate(to, options);
+        go();
       };
-
       el.addEventListener("animationend", onEnd);
 
-      /* Safety fallback in case animationend never fires */
+      // Fallback — never wait more than 260ms
       setTimeout(() => {
         el.removeEventListener("animationend", onEnd);
-        navigate(to, options);
-      }, 350);
+        go();
+      }, 260);
     },
     [navigate]
   );

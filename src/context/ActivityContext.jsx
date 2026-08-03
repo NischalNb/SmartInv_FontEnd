@@ -5,6 +5,14 @@ const ActivityContext = createContext(null);
 const STORAGE_KEY = "smartinven_activities";
 const MAX_ITEMS   = 50;
 
+/* Maps the backend's activity `type` (hardwareActivityService.js) to the
+   frontend's local type/icon vocabulary used by ActivityFeed's TYPE_COLOR map. */
+const SERVER_TYPE_MAP = {
+  PRODUCT_CREATED: { type: "product",   icon: "📦" },
+  STOCK_IN:        { type: "stock_in",  icon: "📥" },
+  STOCK_OUT:       { type: "stock_out", icon: "📤" },
+};
+
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -60,8 +68,29 @@ export function ActivityProvider({ children }) {
     });
   }, []);
 
+  const hydrateFromServer = useCallback((serverActivities = []) => {
+    setActivities((prev) => {
+      if (prev.length > 0 || serverActivities.length === 0) return prev;
+      const mapped = serverActivities.map((a, i) => {
+        const meta = SERVER_TYPE_MAP[a.type] || { type: "product", icon: "📦" };
+        return {
+          id: `srv-${i}-${a.created_at}`,
+          timestamp: a.created_at,
+          type: meta.type,
+          icon: meta.icon,
+          label: a.title,
+          detail: a.message,
+        };
+      });
+      save(mapped);
+      return mapped;
+    });
+  }, []);
+
   return (
-    <ActivityContext.Provider value={{ activities, addActivity, clearActivities, deleteActivity }}>
+    <ActivityContext.Provider
+      value={{ activities, addActivity, clearActivities, deleteActivity, hydrateFromServer }}
+    >
       {children}
     </ActivityContext.Provider>
   );

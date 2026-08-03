@@ -577,177 +577,311 @@ body{
    REGISTER CARD
    ════════════════════════════════════════════════════ */
 
-.reg-card{
-    width:100%;
-    max-width:450px;
-    /* Brown gradient background matching the photo */
+.reg-card {
+    width: 100%;
+    max-width: 420px;
     background: linear-gradient(180deg, #7c5a3a 0%, #6b4d31 100%);
-    padding:24px 24px 20px;
-    border-radius:24px;
+    padding: 28px 28px 22px;
+    border-radius: 28px;
     box-shadow:
         0 1px 0 rgba(255,255,255,.08) inset,
-        0 20px 60px rgba(0,0,0,.3),
-        0 4px 16px rgba(0,0,0,.2);
-    position:relative;
-    z-index:1;
-    max-height:calc(100vh - 40px);
-    overflow-y:auto;
-    scrollbar-width:none;
-    -ms-overflow-style:none;
+        0 24px 64px rgba(0,0,0,.35),
+        0 8px 20px rgba(0,0,0,.2);
+    position: relative;
+    z-index: 1;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.reg-card::-webkit-scrollbar { display: none; }
+
+.reg-header {
+    text-align: center;
+    margin-bottom: 18px;
 }
 
-.reg-card::-webkit-scrollbar{ display:none; }
-
-.reg-header{
-    text-align:center;
-    margin-bottom:14px;
+.reg-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 12px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 6px 18px rgba(0,0,0,.3);
 }
 
-.reg-avatar{
-    width:52px;
-    height:52px;
-    border-radius:50%;
-    background: rgba(255,255,255,.12);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    margin:0 auto 10px;
-    box-shadow:0 1px 0 rgba(255,255,255,.1) inset, 0 4px 14px rgba(0,0,0,.25);
+.reg-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: white;
+    margin: 0 0 4px;
+    text-shadow: 0 2px 6px rgba(0,0,0,.3);
+    letter-spacing: -.3px;
 }
 
-.reg-title{
-    font-size:1.4rem;
-    font-weight:800;
-    color:white;
-    margin:0 0 3px;
-    text-shadow: 0 2px 4px rgba(0,0,0,.3);
+.reg-subtitle {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,.65);
+    margin: 0;
 }
 
-.reg-subtitle{
-    font-size:0.75rem;
-    color:rgba(255,255,255,.7);
-    margin:0;
+.reg-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,.55);
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-bottom: 10px;
 }
 
-.reg-section-label{
-    font-size:10.5px;
-    font-weight:700;
-    color:rgba(255,255,255,.65);
-    text-transform:uppercase;
-    letter-spacing:.6px;
-    margin-bottom:8px;
+/* ── PLAN CARDS ── */
+.reg-plans {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
 }
 
-/* PLAN CARDS */
-.reg-plans{
-    display:flex;
-    gap:9px;
-    margin-bottom:14px;
+.reg-plan {
+    flex: 1;
+    border: 2px solid rgba(255,255,255,.15);
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: border-color .2s, background .2s, transform .18s, box-shadow .18s;
+    background: rgba(0,0,0,.18);
+}
+.reg-plan:hover:not(.reg-plan--active) {
+    border-color: rgba(255,255,255,.3);
+    transform: translateY(-2px);
+}
+.reg-plan--active {
+    border-color: rgba(255,255,255,.5);
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 4px 16px rgba(0,0,0,.25);
+    transform: translateY(-2px);
+}
+.reg-plan-icon { font-size: 1.3rem; margin-bottom: 2px; }
+.reg-plan strong {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: rgba(255,255,255,.9);
+}
+.reg-plan--active strong { color: #5a3d2a; }
+.reg-plan-price {
+    font-size: 1rem;
+    font-weight: 800;
+    color: rgba(255,255,255,.95);
+}
+.reg-plan--active .reg-plan-price { color: #7c5a3a; }
+.reg-plan-note {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,.55);
+}
+.reg-plan--active .reg-plan-note { color: #8b7355; }
+
+/* ── TWO-COLUMN ROW — full width on register card ── */
+.reg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0;
+}
+/* On narrow cards (≤460px) or when inside .reg-card, stack vertically */
+.reg-card .reg-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+.reg-row .lc-field { margin-bottom: 0; }
+
+/* ── lc-field overrides inside register card ── */
+.reg-card .lc-field {
+    background: rgba(255,255,255,.93);
+    border: 1.5px solid rgba(255,255,255,.25);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    transition: border-color .2s, box-shadow .2s;
+    min-width: 0;        /* prevent grid blowout */
+}
+.reg-card .lc-field:focus-within {
+    border-color: #d4a574;
+    box-shadow: 0 0 0 3px rgba(212,165,116,.25);
+    background: white;
+}
+.reg-card .lc-input {
+    color: #1a1208;
+    font-size: 14px;
+    padding: 14px 12px;
+    min-width: 0;        /* allow text to truncate rather than expand */
+    width: 100%;
+}
+.reg-card .lc-input::placeholder { color: #9a7d5e; }
+.reg-card .lc-field-icon svg { stroke: #8b6846; }
+.reg-card .lc-select {
+    color: #1a1208;
+    width: 100%;
+}
+.reg-card .lc-select option {
+    background: white;
+    color: #1a1208;
 }
 
-.reg-plan{
-    flex:1;
-    border:2px solid rgba(255,255,255,.15);
-    border-radius:14px;
-    padding:11px 10px;
-    text-align:center;
-    cursor:pointer;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:2px;
-    transition:border-color .2s, background .2s, transform .18s, box-shadow .18s;
-    background: rgba(0,0,0,.2);
+/* ── TERMS ROW ── */
+.reg-terms-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 16px;
+    flex-wrap: wrap;
+}
+.reg-agree-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: rgba(255,255,255,.75);
+    user-select: none;
+}
+.reg-terms-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color .2s, text-shadow .2s;
+}
+.reg-terms-btn:hover {
+    color: #f5ede0;
+    text-shadow: 0 0 8px rgba(255,255,255,.4);
 }
 
-.reg-plan:hover:not(.reg-plan--active){
-    border-color:rgba(255,255,255,.3);
-    transform:translateY(-2px);
+/* ── SUBMIT button inside register card ── */
+.reg-card .lc-submit {
+    background: linear-gradient(90deg, #4a2e18, #6b4d31, #7c5a3a);
+    border: 1px solid rgba(255,255,255,.15);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.15) inset,
+        0 6px 20px rgba(0,0,0,.35);
+    border-radius: 14px;
+    font-size: 15px;
+    padding: 15px;
+    margin-top: 4px;
+}
+.reg-card .lc-submit:hover {
+    background: linear-gradient(90deg, #5a3d2a, #7c5a3a);
+    transform: translateY(-2px);
+    box-shadow:
+        0 1px 0 rgba(255,255,255,.15) inset,
+        0 10px 26px rgba(0,0,0,.4);
+}
+.reg-card .lc-submit:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
 }
 
-.reg-plan--active{
+/* ── Sign in link ── */
+.reg-card .lc-signup {
+    color: rgba(255,255,255,.65);
+    margin-top: 14px;
+    font-size: 12.5px;
+}
+.reg-card .lc-signup a {
+    color: white;
+    font-weight: 700;
+}
+.reg-card .lc-signup a:hover {
+    text-decoration: underline;
+    color: #f5ede0;
+}
+
+/* ── OTP step ── */
+.reg-card .lc-field--otp {
+    background: rgba(255,255,255,.93);
+    border: 1.5px solid rgba(255,255,255,.25);
+    border-radius: 14px;
+    margin-bottom: 0;
+}
+.reg-card .lc-field--otp:focus-within {
+    border-color: #d4a574;
+    box-shadow: 0 0 0 3px rgba(212,165,116,.25);
+    background: white;
+}
+.reg-card .lc-field--otp .lc-input {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    padding: 18px 12px;
+    color: #1a1208;
+    width: 100%;
+}
+.reg-card .lc-field--otp .lc-input::placeholder {
+    letter-spacing: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #9a7d5e;
+}
+
+/* ── Resend / back buttons ── */
+.reg-card .lc-forgot-btn {
+    color: rgba(255,255,255,.85);
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.reg-card .lc-forgot-btn:hover {
+    color: white;
+    text-shadow: 0 0 8px rgba(255,255,255,.4);
+}
+
+/* ── Checkbox ── */
+.reg-card .lc-checkmark {
     border-color: rgba(255,255,255,.4);
-    background: rgba(255,255,255,.95);
-    box-shadow:0 3px 14px rgba(0,0,0,.25);
-    transform:translateY(-2px);
+    background: rgba(255,255,255,.15);
+}
+.reg-card .lc-checkbox-input:checked + .lc-checkmark {
+    background: white;
+    border-color: white;
+}
+.reg-card .lc-checkbox-input:checked + .lc-checkmark::after {
+    border-color: #7c5a3a;
 }
 
-.reg-plan-icon{ font-size:1.25rem; margin-bottom:1px; }
-
-.reg-plan strong{
-    font-size:0.75rem;
-    font-weight:700;
-    color:rgba(255,255,255,.9);
+/* ── Inline error / success messages ── */
+.reg-card p[style*="e11d48"] {
+    background: rgba(225,29,72,.15);
+    border: 1px solid rgba(225,29,72,.3);
+    border-radius: 10px;
+    padding: 9px 13px;
+    color: #fecdd3 !important;
+    font-size: 13px;
+    margin: 6px 0 0;
 }
-
-.reg-plan--active strong{ color:#5a3d2a; }
-
-.reg-plan-price{
-    font-size:0.95rem;
-    font-weight:800;
-    color:rgba(255,255,255,.95);
+.reg-card p[style*="16a34a"] {
+    background: rgba(22,163,74,.15);
+    border: 1px solid rgba(22,163,74,.3);
+    border-radius: 10px;
+    padding: 9px 13px;
+    color: #bbf7d0 !important;
+    font-size: 13px;
+    margin: 6px 0 0;
 }
-
-.reg-plan--active .reg-plan-price{ color:#7c5a3a; }
-
-.reg-plan-note{
-    font-size:0.62rem;
-    color:rgba(255,255,255,.6);
-}
-
-.reg-plan--active .reg-plan-note{ color:#8b7355; }
-
-/* TWO-COLUMN ROW */
-.reg-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:9px;
-    margin-bottom:10px;
-}
-
-.reg-row .lc-field{ margin-bottom:0; }
-
-/* TERMS ROW */
-.reg-terms-row{
-    display:flex;
-    align-items:center;
-    gap:5px;
-    margin:8px 0 14px;
-    flex-wrap:wrap;
-}
-
-.reg-agree-label{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    cursor:pointer;
-    font-size:12px;
-    color:rgba(255,255,255,.75);
-    user-select:none;
-}
-
-.reg-terms-btn{
-    background:none;
-    border:none;
-    padding:0;
-    font-size:12px;
-    font-weight:700;
-    color:white;
-    cursor:pointer;
-    font-family:'Inter', sans-serif;
-    transition:color .2s, text-shadow .2s;
-    text-decoration:underline;
-}
-
-.reg-terms-btn:hover{ 
-    color:#f5f0e8; 
-    text-shadow: 0 0 8px rgba(255,255,255,.5);
-}
-
-/* ════════════════════════════════════════════════════
-   SHARED MODALS
-   ════════════════════════════════════════════════════ */
 
 @keyframes modalIn{
     from{ opacity:0; transform:translateY(14px) scale(.97); }
@@ -946,4 +1080,22 @@ body{
     .left-panel{ display:none; }
     .right-panel{ flex:1; }
     .login-container{ height:auto; min-height:100vh; }
+}
+
+/* ════════════════════════════════════════════════════
+   SHARED MODAL BLUR PATTERN
+   Used on any page that has an overlay modal/dialog.
+   Wrap all page content (excluding the modal) in a
+   div with class "page-content-wrap", then add
+   "page-content-wrap--blurred" when the modal opens.
+   ════════════════════════════════════════════════════ */
+
+.page-content-wrap {
+    transition: filter .22s ease, opacity .22s ease;
+}
+.page-content-wrap--blurred {
+    filter: blur(6px);
+    opacity: .55;
+    pointer-events: none;
+    user-select: none;
 }

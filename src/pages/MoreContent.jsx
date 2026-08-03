@@ -9,34 +9,41 @@ import {
 import TopBar from "../components/TopBar";
 import { MoreMenuSection, MoreMenuRow } from "../components/MoreMenuSection";
 import { useTheme } from "../context/ThemeContext";
+import { useAuth } from "../context/AuthContext";
+import LogoutConfirmModal from "../components/LogoutConfirmModal";
 import "../css/More.css";
 
-const USER = { name: "Nischal Baral", email: "nischalbaral40@gmail.com" };
-const getInitials = (name) => name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
+const getInitials = (name) =>
+  (name || "U").trim().split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
 
 function MoreContent() {
   const navigate = useNavigate();
   const { darkMode, toggleDark } = useTheme();
+  const { user, logout } = useAuth();
 
   const [lowStockAlerts, setLowStockAlerts] = useState(true);
   const [supportOpen,    setSupportOpen]    = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const handleLogout = () => {
-    if (window.confirm("Are you sure you want to log out?")) {
-      navigate("/login");
-    }
+  const handleLogoutConfirm = () => {
+    setShowLogoutModal(false);
+    logout();
+    navigate("/login");
   };
 
   return (
     <div className="more-page">
-      <TopBar userName={USER.name} />
+
+      {/* page content — blurs when modal is open */}
+      <div className="more-page-content">
+        <TopBar />
 
       <div className="more-profile-card">
-        <div className="more-avatar">{getInitials(USER.name)}</div>
+        <div className="more-avatar">{getInitials(user?.full_name)}</div>
         <div className="more-profile-info">
-          <p className="more-profile-name">{USER.name}</p>
-          <p className="more-profile-email">{USER.email}</p>
-          <button className="more-edit-btn" onClick={() => alert("Edit Profile coming soon")}>
+          <p className="more-profile-name">{user?.full_name || "—"}</p>
+          <p className="more-profile-email">{user?.email || "—"}</p>
+          <button className="more-edit-btn" onClick={() => navigate("/edit-profile")}>
             <FaUserEdit /> Edit Profile
           </button>
         </div>
@@ -84,12 +91,20 @@ function MoreContent() {
         )}
       </MoreMenuSection>
 
-      <div className="more-logout-row" onClick={handleLogout}>
+      <div className="more-logout-row" onClick={() => setShowLogoutModal(true)}>
         <div className="more-logout-icon"><FaSignOutAlt /></div>
         <p className="more-logout-text">Log Out</p>
       </div>
 
       <p className="more-version">Smart Inven v1.0.0</p>
+
+      </div>{/* end more-page-content */}
+
+      <LogoutConfirmModal
+        open={showLogoutModal}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={handleLogoutConfirm}
+      />
     </div>
   );
 }

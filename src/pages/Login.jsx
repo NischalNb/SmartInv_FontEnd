@@ -2,25 +2,117 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../css/global.css";
 import logo from "../assets/Login_assets/logo.png";
+import { useAuth } from "../context/AuthContext";
+import { login as loginRequest } from "../services/authService";
+import { setSession } from "../services/api";
+import {
+  forgotPasswordSendOtp,
+  forgotPasswordVerifyOtp,
+  forgotPasswordReset,
+} from "../services/authService";
 
 function Login() {
   const [email,       setEmail]       = useState("");
   const [password,    setPassword]    = useState("");
   const [showPwd,     setShowPwd]     = useState(false);
   const [remember,    setRemember]    = useState(false);
-  const [showForgot,  setShowForgot]  = useState(false);
-  const [forgotEmail, setForgotEmail] = useState("");
-  const navigate = useNavigate();
+  const [error,       setError]       = useState("");
+  const [loading,     setLoading]     = useState(false);
 
-  const handleSubmit = (e) => {
+  // ─ Forgot-password modal state ─
+  const [showForgot,   setShowForgot]   = useState(false);
+  const [forgotStep,   setForgotStep]   = useState("email"); // email -> otp -> reset
+  const [forgotEmail,  setForgotEmail]  = useState("");
+  const [forgotOtp,    setForgotOtp]    = useState("");
+  const [resetToken,   setResetToken]   = useState("");
+  const [newPassword,  setNewPassword]  = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [forgotError,  setForgotError]  = useState("");
+  const [forgotBusy,   setForgotBusy]   = useState(false);
+  const [forgotMsg,    setForgotMsg]    = useState("");
+
+  const navigate = useNavigate();
+  const { login: setAuthUser } = useAuth();
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate("/dashboard");
+    setError("");
+    setLoading(true);
+    try {
+      const data = await loginRequest({ email, password });
+      setSession({ token: data.token, owner: data.owner });
+      setAuthUser(data.owner);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleForgotSubmit = (e) => {
-    e.preventDefault();
+  const resetForgotState = () => {
     setShowForgot(false);
+    setForgotStep("email");
     setForgotEmail("");
+    setForgotOtp("");
+    setResetToken("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setForgotError("");
+    setForgotMsg("");
+  };
+
+  const handleForgotSendOtp = async (e) => {
+    e.preventDefault();
+    setForgotError("");
+    setForgotBusy(true);
+    try {
+      await forgotPasswordSendOtp(forgotEmail);
+      setForgotMsg("OTP sent to your email.");
+      setForgotStep("otp");
+    } catch (err) {
+      setForgotError(err.message || "Could not send OTP.");
+    } finally {
+      setForgotBusy(false);
+    }
+  };
+
+  const handleForgotVerifyOtp = async (e) => {
+    e.preventDefault();
+    setForgotError("");
+    setForgotBusy(true);
+    try {
+      const data = await forgotPasswordVerifyOtp({ email: forgotEmail, otp: forgotOtp });
+      setResetToken(data.reset_token);
+      setForgotMsg("");
+      setForgotStep("reset");
+    } catch (err) {
+      setForgotError(err.message || "Invalid OTP.");
+    } finally {
+      setForgotBusy(false);
+    }
+  };
+
+  const handleForgotReset = async (e) => {
+    e.preventDefault();
+    setForgotError("");
+    if (newPassword !== confirmNewPassword) {
+      setForgotError("Passwords do not match.");
+      return;
+    }
+    setForgotBusy(true);
+    try {
+      await forgotPasswordReset({
+        reset_token: resetToken,
+        new_password: newPassword,
+        confirm_password: confirmNewPassword,
+      });
+      resetForgotState();
+    } catch (err) {
+      setForgotError(err.message || "Could not reset password.");
+    } finally {
+      setForgotBusy(false);
+    }
   };
 
   return (
@@ -197,27 +289,24 @@ function Login() {
             </button>
           </div>
 
+          {/* error message */}
+          {error && (
+            <p style={{ color: "#e11d48", fontSize: "13px", margin: "0 0 12px" }}>
+              {error}
+            </p>
+          )}
+
           {/* submit */}
-          <button type="submit" className="lc-submit">
-            Login
+          <button type="submit" className="lc-submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
           </button>
 
-          {/* divider */}
-          <div className="lc-divider"><span>or continue with</span></div>
+      
 
-          {/* social — Google only */}
-          <button type="button" className="lc-social-btn">
-            <svg width="20" height="20" viewBox="0 0 48 48">
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            </svg>
-            Google
-          </button>
+        
 
           {/* sign up */}
           <p className="lc-signup">
@@ -230,42 +319,124 @@ function Login() {
 
       {/* ─── FORGOT PASSWORD MODAL ───────────────────── */}
       {showForgot && (
-        <div className="lc-overlay" onClick={() => setShowForgot(false)}>
+        <div className="lc-overlay" onClick={resetForgotState}>
           <div className="lc-modal" onClick={(e) => e.stopPropagation()}>
             <div className="lc-modal-header">
               <h2>Reset Password</h2>
-              <button className="lc-modal-close" onClick={() => setShowForgot(false)}>✕</button>
+              <button className="lc-modal-close" onClick={resetForgotState}>✕</button>
             </div>
-            <form className="lc-modal-body" onSubmit={handleForgotSubmit}>
-              <div className="forgot-icon">🔑</div>
-              <p className="forgot-desc">
-                Enter the email address linked to your account and we'll send you a password reset link.
-              </p>
-              <div className="lc-field" style={{ marginBottom: "20px" }}>
-                <span className="lc-field-icon">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
-                    <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
-                  </svg>
-                </span>
-                <input
-                  className="lc-input"
-                  type="email"
-                  placeholder="Enter your email address"
-                  value={forgotEmail}
-                  onChange={(e) => setForgotEmail(e.target.value)}
-                  required
-                  autoFocus
-                />
-              </div>
-              <div className="forgot-actions">
-                <button type="submit" className="forgot-continue-btn">Continue</button>
-                <button type="button" className="forgot-cancel-btn"
-                  onClick={() => { setShowForgot(false); setForgotEmail(""); }}>
-                  Cancel
-                </button>
-              </div>
-            </form>
+
+            {/* Step 1: send OTP to email */}
+            {forgotStep === "email" && (
+              <form className="lc-modal-body" onSubmit={handleForgotSendOtp}>
+                <div className="forgot-icon">🔑</div>
+                <p className="forgot-desc">
+                  Enter the email address linked to your account and we'll send you an OTP to reset your password.
+                </p>
+                <div className="lc-field" style={{ marginBottom: "20px" }}>
+                  <span className="lc-field-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round">
+                      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                      <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                  </span>
+                  <input
+                    className="lc-input"
+                    type="email"
+                    placeholder="Enter your email address"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+                {forgotError && (
+                  <p style={{ color: "#e11d48", fontSize: "13px", margin: "0 0 12px" }}>{forgotError}</p>
+                )}
+                <div className="forgot-actions">
+                  <button type="submit" className="forgot-continue-btn" disabled={forgotBusy}>
+                    {forgotBusy ? "Sending..." : "Continue"}
+                  </button>
+                  <button type="button" className="forgot-cancel-btn" onClick={resetForgotState}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Step 2: verify OTP */}
+            {forgotStep === "otp" && (
+              <form className="lc-modal-body" onSubmit={handleForgotVerifyOtp}>
+                <div className="forgot-icon">📩</div>
+                <p className="forgot-desc">
+                  {forgotMsg || `Enter the 6-digit OTP sent to ${forgotEmail}.`}
+                </p>
+                <div className="lc-field" style={{ marginBottom: "20px" }}>
+                  <input
+                    className="lc-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter OTP"
+                    value={forgotOtp}
+                    onChange={(e) => setForgotOtp(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+                {forgotError && (
+                  <p style={{ color: "#e11d48", fontSize: "13px", margin: "0 0 12px" }}>{forgotError}</p>
+                )}
+                <div className="forgot-actions">
+                  <button type="submit" className="forgot-continue-btn" disabled={forgotBusy}>
+                    {forgotBusy ? "Verifying..." : "Verify OTP"}
+                  </button>
+                  <button type="button" className="forgot-cancel-btn" onClick={resetForgotState}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Step 3: set new password */}
+            {forgotStep === "reset" && (
+              <form className="lc-modal-body" onSubmit={handleForgotReset}>
+                <div className="forgot-icon">🔒</div>
+                <p className="forgot-desc">Choose a new password for your account.</p>
+                <div className="lc-field" style={{ marginBottom: "14px" }}>
+                  <input
+                    className="lc-input"
+                    type="password"
+                    placeholder="New password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                    autoFocus
+                  />
+                </div>
+                <div className="lc-field" style={{ marginBottom: "20px" }}>
+                  <input
+                    className="lc-input"
+                    type="password"
+                    placeholder="Confirm new password"
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                {forgotError && (
+                  <p style={{ color: "#e11d48", fontSize: "13px", margin: "0 0 12px" }}>{forgotError}</p>
+                )}
+                <div className="forgot-actions">
+                  <button type="submit" className="forgot-continue-btn" disabled={forgotBusy}>
+                    {forgotBusy ? "Saving..." : "Reset Password"}
+                  </button>
+                  <button type="button" className="forgot-cancel-btn" onClick={resetForgotState}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

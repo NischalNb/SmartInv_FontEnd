@@ -59,7 +59,37 @@
     box-shadow: 0 8px 20px rgba(124,90,58,.25);
 }
 
-/* ── FAB ── */
+/* ── NOTIFICATION BADGE ── */
+.db-bell-badge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    background: #e11d48;
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    font-family: 'Inter', sans-serif;
+    line-height: 17px;
+    text-align: center;
+    padding: 0 4px;
+    border: 2px solid white;
+    pointer-events: none;
+    animation: badge-pop .3s cubic-bezier(.34,1.56,.64,1) both,
+               badge-pulse 2.4s ease-in-out 0.3s infinite;
+}
+
+@keyframes badge-pop {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes badge-pulse {
+    0%, 100% { box-shadow: 0 0 0 0   rgba(225,29,72,.6); }
+    50%       { box-shadow: 0 0 0 5px rgba(225,29,72,0);  }
+}
 .fab {
     position: fixed;
     bottom: 28px;
@@ -106,19 +136,38 @@
     to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ── PAGE ENTER — gentle fade-up on every route mount ── */
-.with-sidebar {
-    animation: pageFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ── PAGE ENTER — smooth fade + slide up on every route mount ── */
+.with-sidebar,
+.login-container,
+.reg-card {
+    animation: pageFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pageFadeUp {
     from {
         opacity: 0;
-        transform: translateY(14px);
+        transform: translateY(22px) scale(0.99);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ── PAGE EXIT ── */
+.page-exit {
+    animation: pageSlideOut 0.22s cubic-bezier(0.4, 0, 1, 1) both !important;
+    pointer-events: none;
+}
+
+@keyframes pageSlideOut {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.99);
     }
 }
 
